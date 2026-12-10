@@ -37,7 +37,7 @@ export function createWhatsAppInquiry(raw) {
   if (!checked.ok) return checked;
   const v=checked.value;
   const lines=[
-    'Olá! Vim pelo site da Center Cúpulas e gostaria de solicitar um orçamento para atacado.',
+    'Olá! Conheci a Center Cúpulas pelo site e gostaria de consultar os preços para compras em quantidade.',
     '',
     'Contato: '+v.contact,
     ...(v.business?['Empresa / projeto: '+v.business]:[]),

@@ -903,18 +903,18 @@
       }
 
       const lines = [
-        'Olá! Montei uma cúpula sob medida no site da Center Cúpulas e gostaria de solicitar um orçamento.',
+        'Olá! Montei uma cúpula pelo site e gostaria de fazer um orçamento.',
         '',
         '*Modelo:* ' + configuration.format,
-        '*Tecido:* ' + configuration.material,
-        '*Cor:* ' + configuration.color
+        '*Superior:* ' + configuration.upper + ' cm',
+        '*Base:* ' + configuration.lower + ' cm',
+        '*Altura:* ' + configuration.height + ' cm',
+        '*Tecido:* ' + [configuration.material, configuration.color].filter(Boolean).join(' ')
       ];
 
+      if (configuration.quantity) lines.push('*Quantidade:* ' + configuration.quantity + (Number(configuration.quantity) === 1 ? ' unidade' : ' unidades'));
       if (configuration.measureMode === 'suggested') lines.push('*Referência:* REF. ' + configuration.reference.reference);
-      lines.push('*Medidas (superior × base × altura):* ' + configuration.upper + ' × ' + configuration.lower + ' × ' + configuration.height + ' cm');
-      if (configuration.quantity) lines.push('*Quantidade:* ' + configuration.quantity + (configuration.quantity === '1' ? ' unidade' : ' unidades'));
       if (configuration.observations) lines.push('*Observações:* ' + configuration.observations);
-      lines.push('', 'Podem me informar o valor e o prazo de produção?');
 
       const leadRef = window.CenterCupulas?.trackWhatsAppConversion?.({
         eventType: 'configurator_submit',

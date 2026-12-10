@@ -276,24 +276,25 @@
           const qty = Number(document.querySelector('[data-pdp-qty]')?.value);
           const price = document.querySelector('[data-pdp-price]')?.textContent.trim() || '';
           const lines = [
-            'Olá! Vi esta cúpula no site da Center Cúpulas e gostaria de mais informações.',
+            'Olá! Vi esta cúpula no site da Center Cúpulas e gostaria de fazer um orçamento.',
             '',
             '*Modelo:* ' + p.name,
-            '*Medidas (superior × base × altura):* ' + p.top + ' × ' + p.bottom + ' × ' + p.height + ' cm',
-            '*Tecido:* ' + p.material,
-            '*Cor:* ' + p.color
+            '*Superior:* ' + p.top + ' cm',
+            '*Base:* ' + p.bottom + ' cm',
+            '*Altura:* ' + p.height + ' cm',
+            '*Tecido:* ' + [p.material, p.color].filter(Boolean).join(' ')
           ];
-          if (Number.isSafeInteger(qty) && qty >= 1 && qty <= 500) lines.push('*Quantidade:* ' + qty);
+          if (Number.isSafeInteger(qty) && qty >= 1 && qty <= 500) lines.push('*Quantidade:* ' + qty + (qty === 1 ? ' unidade' : ' unidades'));
           if (/^R\$\s*[\d.,]+$/.test(price)) lines.push('*Valor exibido no site (total dos produtos):* ' + price);
-          lines.push('*Link:* ' + window.location.origin + window.location.pathname, '', 'Podem me ajudar com o prazo e a compra?');
+          lines.push('*Link:* ' + window.location.origin + window.location.pathname);
           return lines.join('\n');
         }
       } catch { /* Fall back to the page-level message. */ }
     }
     const messages = {
-      '/reformas': 'Olá! Vi o serviço de reforma no site da Center Cúpulas e gostaria de um orçamento. Posso enviar fotos e medidas da minha cúpula?',
-      '/cupulas-atacado': 'Olá! Conheci a Center Cúpulas pelo site e gostaria de cotar cúpulas em quantidade. Podem me informar as condições para atacado?',
-      '/modelos': 'Olá! Vim pelo site da Center Cúpulas e gostaria de fazer uma cúpula sob medida. Podem me ajudar com o modelo, as medidas e o tecido?',
+      '/reformas': 'Olá! Vim pelo site e gostaria de um orçamento para reformar minha cúpula.',
+      '/cupulas-atacado': 'Olá! Conheci a Center Cúpulas pelo site e gostaria de consultar os preços para compras em quantidade.',
+      '/modelos': 'Olá! Vim pelo site da Center Cúpulas e gostaria de fazer um orçamento de uma cúpula sob medida.',
       '/cupulas-conicas': 'Olá! Vi os modelos de cúpulas cônicas no site da Center Cúpulas e gostaria de um orçamento.',
       '/cupulas-cilindricas': 'Olá! Vi os modelos de cúpulas cilíndricas no site da Center Cúpulas e gostaria de um orçamento.',
       '/cupulas-quadradas': 'Olá! Vi os modelos de cúpulas quadradas no site da Center Cúpulas e gostaria de um orçamento.',
@@ -303,11 +304,11 @@
       '/tecidos-e-acabamentos': 'Olá! Vi os tecidos e acabamentos no site da Center Cúpulas e gostaria de ajuda para escolher o tecido da minha cúpula.',
       '/como-comprar': 'Olá! Vim pelo site da Center Cúpulas e gostaria de ajuda para fazer uma encomenda.',
       '/entregas-e-trocas': 'Olá! Vim pelo site da Center Cúpulas e preciso de ajuda com a entrega ou o pós-venda de um pedido.',
-      '/meus-pedidos': 'Olá! Vim pelo site da Center Cúpulas e gostaria de consultar o andamento do meu pedido.',
+      '/meus-pedidos': 'Olá! Gostaria de consultar o andamento do meu pedido.',
       '/carrinho': 'Olá! Estou montando meu pedido no site da Center Cúpulas e preciso de ajuda para finalizar a compra.',
       '/privacidade': 'Olá! Vim pelo site da Center Cúpulas e gostaria de tirar uma dúvida sobre privacidade e dados.'
     };
-    return messages[page] || 'Olá! Conheci a Center Cúpulas pelo site e gostaria de informações sobre as cúpulas. Podem me ajudar?';
+    return messages[page] || 'Olá! Vim pelo site da Center Cúpulas e gostaria de fazer um orçamento.';
   };
 
   const appendLeadRefToWhatsAppUrl = (href, leadRef) => {
@@ -357,13 +358,17 @@
     placementFor
   };
 
+  const whatsappLinkState = new WeakMap();
   document.addEventListener('click', (event) => {
     const link = event.target.closest?.('a[href^="https://wa.me/"]');
     if (!link) return;
     const placement = placementFor(link);
     const ctaText = (link.textContent || link.getAttribute('aria-label') || '').trim().slice(0, 120);
     const leadRef = trackWhatsAppConversion({ placement, ctaText, eventType: 'whatsapp_click' });
-    link.href = appendLeadRefToWhatsAppUrl(link.href, leadRef);
+    const previous = whatsappLinkState.get(link);
+    const originalHref = previous?.generated === link.href ? previous.original : link.href;
+    link.href = appendLeadRefToWhatsAppUrl(originalHref, leadRef);
+    whatsappLinkState.set(link, { original: originalHref, generated: link.href });
   });
 
   document.addEventListener('click', (event) => {
