@@ -903,18 +903,18 @@
       }
 
       const lines = [
-        'Olá! Vim pelo configurador de cúpulas da Center Cúpulas e gostaria de um orçamento para o modelo abaixo.',
+        'Olá! Montei uma cúpula sob medida no site da Center Cúpulas e gostaria de solicitar um orçamento.',
         '',
-        'Formato: ' + configuration.format,
-        'Material: ' + configuration.material,
-        'Cor: ' + configuration.color
+        '*Modelo:* ' + configuration.format,
+        '*Tecido:* ' + configuration.material,
+        '*Cor:* ' + configuration.color
       ];
 
-      if (configuration.measureMode === 'suggested') lines.push('Referência: REF. ' + configuration.reference.reference);
-      lines.push('Medida (Superior × Inferior × Altura): ' + configuration.upper + ' × ' + configuration.lower + ' × ' + configuration.height + ' cm');
-      if (configuration.quantity) lines.push('Quantidade: ' + configuration.quantity + (configuration.quantity === '1' ? ' unidade' : ' unidades'));
-      if (configuration.observations) lines.push('Observações: ' + configuration.observations);
-      lines.push('', 'Podem confirmar a viabilidade, o valor e o prazo de produção? Obrigado!');
+      if (configuration.measureMode === 'suggested') lines.push('*Referência:* REF. ' + configuration.reference.reference);
+      lines.push('*Medidas (superior × base × altura):* ' + configuration.upper + ' × ' + configuration.lower + ' × ' + configuration.height + ' cm');
+      if (configuration.quantity) lines.push('*Quantidade:* ' + configuration.quantity + (configuration.quantity === '1' ? ' unidade' : ' unidades'));
+      if (configuration.observations) lines.push('*Observações:* ' + configuration.observations);
+      lines.push('', 'Podem me informar o valor e o prazo de produção?');
 
       const leadRef = window.CenterCupulas?.trackWhatsAppConversion?.({
         eventType: 'configurator_submit',

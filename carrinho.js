@@ -708,14 +708,14 @@
 
       cart.clear();
       const message = [
-        'Olá! Acabei de montar um pedido pelo site da Center Cúpulas.',
+        'Olá! Montei meu pedido no site da Center Cúpulas e gostaria de confirmar os detalhes.',
         '',
         'Código: ' + data.quote_code,
         'Produtos: ' + money(data.product_total),
         'Frete: ' + (data.freight != null ? money(data.freight) : 'a confirmar'),
         'Total: ' + money(data.total),
         '',
-        'Gostaria de confirmar os detalhes para produção.'
+        'Podem me orientar sobre os próximos passos?'
       ].join('\n');
       const wa = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(message);
 

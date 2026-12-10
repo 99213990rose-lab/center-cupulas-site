@@ -266,20 +266,48 @@
   };
 
   const defaultWhatsAppMessage = () => {
-    const page = window.location.pathname.toLowerCase();
-    if (page.endsWith('/reformas.html')) {
-      return 'Olá! Vim pela página de reformas da Center Cúpulas. Gostaria de avaliar a reforma de uma cúpula e posso enviar fotos e medidas.';
+    const page = window.location.pathname.toLowerCase().replace(/\.html$/, '').replace(/\/$/, '');
+    // Product details come from the page itself; never invent a price while it loads.
+    const productConfig = document.getElementById('product-config');
+    if (productConfig) {
+      try {
+        const p = JSON.parse(productConfig.textContent);
+        if (p?.name && [p.top, p.bottom, p.height].every(v => Number.isFinite(Number(v)) && Number(v) > 0)) {
+          const qty = Number(document.querySelector('[data-pdp-qty]')?.value);
+          const price = document.querySelector('[data-pdp-price]')?.textContent.trim() || '';
+          const lines = [
+            'Olá! Vi esta cúpula no site da Center Cúpulas e gostaria de mais informações.',
+            '',
+            '*Modelo:* ' + p.name,
+            '*Medidas (superior × base × altura):* ' + p.top + ' × ' + p.bottom + ' × ' + p.height + ' cm',
+            '*Tecido:* ' + p.material,
+            '*Cor:* ' + p.color
+          ];
+          if (Number.isSafeInteger(qty) && qty >= 1 && qty <= 500) lines.push('*Quantidade:* ' + qty);
+          if (/^R\$\s*[\d.,]+$/.test(price)) lines.push('*Valor exibido no site (total dos produtos):* ' + price);
+          lines.push('*Link:* ' + window.location.origin + window.location.pathname, '', 'Podem me ajudar com o prazo e a compra?');
+          return lines.join('\n');
+        }
+      } catch { /* Fall back to the page-level message. */ }
     }
-    if (page.endsWith('/cupulas-atacado.html')) {
-      return 'Olá! Vim pela página de atacado da Center Cúpulas e gostaria de solicitar uma cotação em quantidade. Posso enviar os modelos, medidas e quantidades?';
-    }
-    if (page.endsWith('/modelos.html') || /\/cupulas-(?:conicas|cilindricas|quadradas|retangulares)\.html$/.test(page)) {
-      return 'Olá! Vim pela página de cúpulas sob medida da Center Cúpulas e preciso de orientação sobre modelo, medidas e tecido.';
-    }
-    if (page.endsWith('/entregas-e-trocas.html') || page.endsWith('/meus-pedidos.html')) {
-      return 'Olá! Vim pelo site da Center Cúpulas e preciso de ajuda com um pedido ou entrega. Posso informar o código do pedido.';
-    }
-    return 'Olá! Vim pelo site da Center Cúpulas e gostaria de tirar uma dúvida sobre as cúpulas. Podem me ajudar?';
+    const messages = {
+      '/reformas': 'Olá! Vi o serviço de reforma no site da Center Cúpulas e gostaria de um orçamento. Posso enviar fotos e medidas da minha cúpula?',
+      '/cupulas-atacado': 'Olá! Conheci a Center Cúpulas pelo site e gostaria de cotar cúpulas em quantidade. Podem me informar as condições para atacado?',
+      '/modelos': 'Olá! Vim pelo site da Center Cúpulas e gostaria de fazer uma cúpula sob medida. Podem me ajudar com o modelo, as medidas e o tecido?',
+      '/cupulas-conicas': 'Olá! Vi os modelos de cúpulas cônicas no site da Center Cúpulas e gostaria de um orçamento.',
+      '/cupulas-cilindricas': 'Olá! Vi os modelos de cúpulas cilíndricas no site da Center Cúpulas e gostaria de um orçamento.',
+      '/cupulas-quadradas': 'Olá! Vi os modelos de cúpulas quadradas no site da Center Cúpulas e gostaria de um orçamento.',
+      '/cupulas-retangulares': 'Olá! Vi os modelos de cúpulas retangulares no site da Center Cúpulas e gostaria de um orçamento.',
+      '/loja': 'Olá! Estou navegando pela loja da Center Cúpulas e gostaria de ajuda para escolher uma cúpula.',
+      '/guia-de-medidas': 'Olá! Consultei o guia de medidas da Center Cúpulas e preciso de ajuda para medir minha cúpula.',
+      '/tecidos-e-acabamentos': 'Olá! Vi os tecidos e acabamentos no site da Center Cúpulas e gostaria de ajuda para escolher o tecido da minha cúpula.',
+      '/como-comprar': 'Olá! Vim pelo site da Center Cúpulas e gostaria de ajuda para fazer uma encomenda.',
+      '/entregas-e-trocas': 'Olá! Vim pelo site da Center Cúpulas e preciso de ajuda com a entrega ou o pós-venda de um pedido.',
+      '/meus-pedidos': 'Olá! Vim pelo site da Center Cúpulas e gostaria de consultar o andamento do meu pedido.',
+      '/carrinho': 'Olá! Estou montando meu pedido no site da Center Cúpulas e preciso de ajuda para finalizar a compra.',
+      '/privacidade': 'Olá! Vim pelo site da Center Cúpulas e gostaria de tirar uma dúvida sobre privacidade e dados.'
+    };
+    return messages[page] || 'Olá! Conheci a Center Cúpulas pelo site e gostaria de informações sobre as cúpulas. Podem me ajudar?';
   };
 
   const appendLeadRefToWhatsAppUrl = (href, leadRef) => {

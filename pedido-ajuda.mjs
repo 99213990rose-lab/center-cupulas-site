@@ -16,10 +16,10 @@ export function createOrderSupportMessage(data) {
   }
   const code=rawCode?rawCode.toUpperCase():'ainda não tenho o código';
   const message=[
-    'Olá! Vim pelo site da Center Cúpulas e preciso de ajuda com um pedido.',
+    'Olá! Vim pelo site da Center Cúpulas e gostaria de consultar meu pedido.',
     'Assunto: '+TOPICS[topic],
     'Código do pedido ou orçamento: '+code,
-    'Podem verificar e me orientar sobre os próximos passos? Obrigado!'
+    'Podem verificar para mim?'
   ].join('\n');
   return {ok:true,message,url:BASE+'?text='+encodeURIComponent(message)};
 }
