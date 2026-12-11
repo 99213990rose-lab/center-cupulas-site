@@ -7,6 +7,11 @@
  const buy=document.querySelector('[data-pdp-buy]'),quantity=document.querySelector('[data-pdp-qty]');
  if(!price||!status||!buy||!quantity)return;
  const API='https://nygjkojgvbdhemvfsqug.supabase.co/functions/v1/public-pricing-quote';
+ const freightForm=document.querySelector('[data-pdp-freight]');
+ const freightResult=document.querySelector('[data-pdp-freight-result]');
+ const freightCep=freightForm?.querySelector('[name="cep"]');
+ let freightSeq=0,freightRequest=null;
+ const resetFreight=()=>{++freightSeq;freightRequest?.abort();if(freightResult)freightResult.textContent='';};
  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
  let seq=0,request=null,timer=null,current=null;
  const qty=()=>{const n=Number(quantity.value);return Number.isSafeInteger(n)&&n>=1&&n<=500?n:null};
@@ -28,7 +33,7 @@
         !Number.isFinite(Number(q.unit_price))||Number(q.unit_price)<=0)throw Error('quote_unavailable');
      current={data:q,count};
      price.textContent=money.format(Number(q.total));
-     status.textContent=(count===1?'Total de 1 unidade':'Total de '+count+' unidades')+' · frete no carrinho.';
+     status.textContent=(count===1?'Total de 1 unidade':'Total de '+count+' unidades')+' · frete calculado abaixo.';
      buy.disabled=false;buy.textContent='Adicionar ao carrinho →';
    }catch{
      if(id!==seq)return;
@@ -38,6 +43,7 @@
    }finally{clearTimeout(timeout)}
  };
  quantity.addEventListener('input',()=>{
+   resetFreight();
    ++seq;if(request)request.abort();clearTimeout(timer);
    current=null;buy.disabled=true;price.textContent='Calculando…';buy.textContent='Atualizando preço…';
    timer=setTimeout(quote,300);
@@ -53,5 +59,56 @@
    window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'product_detail',ctaText:p.id});
    window.location.assign('carrinho.html');
  });
+
+ freightCep?.addEventListener('input',resetFreight);
+ freightForm?.addEventListener('submit',async event=>{
+   event.preventDefault();
+   if(!freightResult)return;
+   resetFreight();
+   const cep=String(freightCep.value).replace(/\D/g,'');
+   const count=qty();
+   if(!/^\d{8}$/.test(cep)){freightResult.textContent='Informe um CEP com 8 números.';return;}
+   if(!count){freightResult.textContent='Informe a quantidade de cúpulas.';return;}
+   const id=freightSeq;
+   const controller=new AbortController();freightRequest=controller;
+   const timeout=setTimeout(()=>controller.abort(),25000);
+   freightResult.textContent='Consultando opções de entrega…';
+   const post=async(url,body)=>{
+     const res=await fetch(url,{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+     if(!res.ok)throw Error('quote_unavailable');
+     return res.json();
+   };
+   try{
+     const preview=await post('https://nygjkojgvbdhemvfsqug.supabase.co/functions/v1/public-cart-checkout',{
+       action:'preview',items:[{format:p.format,format_label:p.label,material:p.material,color:p.color,
+         top:p.top,bottom:p.bottom,height:p.height,quantity:count,reference:p.ref,observations:''}]
+     });
+     if(preview.status!=='ok'||preview.packaging?.status!=='estimated'||!preview.packaging?.packages?.length||
+       !Number.isFinite(Number(preview.product_total))||Number(preview.product_total)<=0)throw Error('preview_unavailable');
+     const data=await post('/api/frete',{recipientCep:cep,shipmentValue:preview.product_total,packages:preview.packaging.packages});
+     if(id!==freightSeq)return;
+     if(data.status!=='ok'||!Array.isArray(data.options)||!data.options.length)throw Error('freight_unavailable');
+     freightResult.textContent='';
+     const add=(tag,content,cls)=>{const el=document.createElement(tag);el.textContent=content;if(cls)el.className=cls;freightResult.append(el);};
+     if(data.calibration!==false){
+       const estimate=data.indicative_estimate;
+       if(!estimate||typeof estimate.mean_price!=='number'||!Number.isFinite(estimate.mean_price)||estimate.mean_price<0)throw Error('estimate_unavailable');
+       add('strong','Frete estimado: '+money.format(estimate.mean_price),'pdp-freight__estimate');
+       add('small','Valor indicativo, a confirmar no carrinho.');
+     }else{
+       const options=data.options.filter(o=>typeof o.price==='number'&&Number.isFinite(o.price)&&o.price>=0);
+       if(!options.length)throw Error('freight_unavailable');
+       for(const o of options){
+         const days=Number.isInteger(o.delivery_days)&&o.delivery_days>=0?' · '+o.delivery_days+' dia(s) após postagem':'';
+         add('p',[o.carrier,o.service].filter(Boolean).join(' · ')+' — '+money.format(o.price)+days,'pdp-freight__option');
+       }
+       add('small','Simulação para este produto e quantidade. Frete final no carrinho; fabricação à parte.');
+     }
+   }catch{
+     if(id!==freightSeq)return;
+     freightResult.textContent='Consulte a entrega com nossa equipe ou no carrinho.';
+   }finally{clearTimeout(timeout);}
+ });
+
  void quote();
 })();

@@ -1016,11 +1016,19 @@
     'cubo', 'oval', 'piramidal-retangular'
   ]);
   if (!catalogQuery.has('ref') && requestedFormat && allowedFormats.has(requestedFormat)) {
+    const requestedColor = catalogQuery.get('cor');
+    const readDimension = key => {
+      const value = Number(catalogQuery.get(key));
+      return Number.isFinite(value) && value >= 1 && value <= 150 ? String(value) : '';
+    };
     pageConfigurator?.setConfiguration({
       format: requestedFormat,
       measureMode: 'custom',
       material: 'Algodão',
-      color: 'Bege'
+      color: colors.includes(requestedColor) ? requestedColor : 'Bege',
+      upper: readDimension('superior'),
+      lower: readDimension('base'),
+      height: readDimension('altura')
     });
   }
 
