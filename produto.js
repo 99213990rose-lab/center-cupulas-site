@@ -2,7 +2,7 @@
  'use strict';
  const raw=document.getElementById('product-config')?.textContent;
  let p;try{p=JSON.parse(raw||'null')}catch{return}
- if(!p||!['conica','drum','piramidal-quadrada','bell'].includes(p.format))return;
+ if(!p||!['conica','drum','piramidal-quadrada'].includes(p.format))return;
  const price=document.querySelector('[data-pdp-price]'),status=document.querySelector('[data-pdp-status]');
  const buy=document.querySelector('[data-pdp-buy]'),quantity=document.querySelector('[data-pdp-qty]');
  if(!price||!status||!buy||!quantity)return;
