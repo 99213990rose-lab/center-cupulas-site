@@ -7,7 +7,7 @@ orders_paid AS (
  SELECT o.id,o.quote_id,o.paid_at,o.amount_paid,o.created_at,q.code AS quote_code
  FROM orders o JOIN quotes q ON q.id=o.quote_id AND q.organization_id=o.organization_id
  WHERE o.organization_id=(SELECT id FROM org) AND o.metadata->>'source'='center_checkout_pro'
- AND o.payment_status='paid' AND lower(trim(coalesce(o.customer_name,''))) <> 'guilherme santos oliveira'
+ AND o.payment_status='paid' AND q.code <> 'WEB-261021-5A849C'
  AND EXISTS(SELECT 1 FROM center_checkout_payments p WHERE p.quote_id=o.quote_id AND p.reconciliation_status='applied')
 ),
 matches AS (
