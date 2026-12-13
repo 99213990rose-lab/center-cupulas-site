@@ -29,7 +29,12 @@ test('analytics attribution and consent regression', () => {
     addEventListener: (n,fn) => handlers[n]=fn };
   const document = { referrer: 'https://google.com/', title: 'Test' };
   const context = { window, document, navigator: {}, URL, URLSearchParams,
-    fetch: (_,opt) => { events.push(JSON.parse(opt.body)); return Promise.resolve({ok:true}); } };
+    fetch: (_,opt) => {
+      assert.equal(opt.method,'POST');assert.equal(opt.credentials,'omit');
+      assert.equal(opt.headers['Content-Type'],'text/plain;charset=UTF-8');
+      assert.equal(opt.keepalive,true);assert.equal(opt.mode,'cors');
+      events.push(JSON.parse(opt.body));return Promise.resolve({ok:true});
+    } };
   const run = () => vm.runInNewContext(tracking, { ...context });
   let result = run();
   assert.equal(result.attribution.source,'google');
