@@ -47,11 +47,12 @@ test('all local page navigation targets and image resources exist',()=>{
 
 test('sitemap lists all indexable editorial and product pages',()=>{
   const sitemap=readFileSync('sitemap.xml','utf8');
-  for(const file of pages.filter(x=>!['index.html','privacidade.html'].includes(x))){
+  for(const file of pages.filter(x=>!['index.html','privacidade.html','cupula-sino-off-white-18x45x31.html'].includes(x))){
     assert.ok(sitemap.includes('https://www.centercupulas.com.br/'+file),file+' missing from sitemap');
   }
   assert.ok(!sitemap.includes('salesops.html'));
   assert.ok(!sitemap.includes('cotador.html'));
+  assert.ok(!sitemap.includes('cupula-sino-off-white-18x45x31.html'));
 });
 
 test('critical infrastructure remains protected and checkout is not activated by static UI',()=>{
@@ -143,7 +144,7 @@ test('ready-product store uses server quotes and the existing cart',()=>{
   assert.ok(store.includes('q?.exact_reference!==true'));
   assert.ok(store.includes('window.CenterCupulasCart'),'shared cart');
   assert.ok(store.includes("window.location.assign('carrinho.html')"));
-  assert.equal((store.match(/ref:'[0-9][0-9]'/g)||[]).length,8);
+  assert.equal((store.match(/ref:'[0-9][0-9]'/g)||[]).length,7);
   assert.ok(!store.includes('historical_price'));
 });
 
@@ -161,8 +162,8 @@ test('simplified storefront homepage prioritizes products, categories and custom
  assert.ok(css.includes('@media (max-width:680px)'),'mobile responsive design');
 });
 
-test('eight individually indexed product pages connect to server quote and cart',()=>{
- const pages=[{"slug":"cupula-conica-bege-20x35x25.html","id":"conica-20-35-25","name":"Cúpula cônica bege"},{"slug":"cupula-cilindrica-off-white-25x25x15.html","id":"drum-25-25-15","name":"Cúpula cilíndrica off-white"},{"slug":"cupula-piramidal-quadrada-branca-15x30x20.html","id":"piramidal-15-30-20","name":"Cúpula piramidal quadrada branca"},{"slug":"cupula-cilindrica-bege-40x40x25.html","id":"drum-40-40-25","name":"Cúpula cilíndrica bege"},{"slug":"cupula-conica-off-white-10x35x23.html","id":"conica-10-35-23","name":"Cúpula cônica off-white"},{"slug":"cupula-cilindrica-preta-45x45x30.html","id":"drum-45-45-30","name":"Cúpula cilíndrica preta"},{"slug":"cupula-conica-branca-27x35x26.html","id":"conica-27-35-26","name":"Cúpula cônica branca"},{"slug":"cupula-sino-off-white-18x45x31.html","id":"bell-18-45-31","name":"Cúpula estilo sino off-white"}];
+test('seven active individually indexed product pages connect to server quote and cart',()=>{
+ const pages=[{"slug":"cupula-conica-bege-20x35x25.html","id":"conica-20-35-25","name":"Cúpula cônica bege"},{"slug":"cupula-cilindrica-off-white-25x25x15.html","id":"drum-25-25-15","name":"Cúpula cilíndrica off-white"},{"slug":"cupula-piramidal-quadrada-branca-15x30x20.html","id":"piramidal-15-30-20","name":"Cúpula piramidal quadrada branca"},{"slug":"cupula-cilindrica-bege-40x40x25.html","id":"drum-40-40-25","name":"Cúpula cilíndrica bege"},{"slug":"cupula-conica-off-white-10x35x23.html","id":"conica-10-35-23","name":"Cúpula cônica off-white"},{"slug":"cupula-cilindrica-preta-45x45x30.html","id":"drum-45-45-30","name":"Cúpula cilíndrica preta"},{"slug":"cupula-conica-branca-27x35x26.html","id":"conica-27-35-26","name":"Cúpula cônica branca"}];
  const products=readFileSync('loja.js','utf8');
  const runtime=readFileSync('produto.js','utf8');
  const xml=readFileSync('sitemap.xml','utf8');
@@ -196,11 +197,15 @@ test('customer can only select genuine material colors',()=>{
  assert.ok(!s.includes('Linho recebe o acabamento premium e pode ser combinado com as cores disponíveis.'));
  assert.doesNotThrow(()=>new Function(s));
 });
-test('shop offers cotton colors only, older ice shade routes to off-white',()=>{
+test('shop offers cotton colors only and old bell links lead to retirement notice',()=>{
  const store=readFileSync('loja.js','utf8');
  assert.ok(store.includes("material:'Algodão'"));
  assert.ok(!store.includes("color:'Gelo'"));
- assert.ok(store.includes('cupula-sino-off-white-18x45x31.html'));
+ assert.ok(!store.includes('cupula-sino-off-white-18x45x31.html'));
+ const retired=readFileSync('cupula-sino-off-white-18x45x31.html','utf8');
+ assert.match(retired,/noindex,follow/);
+ assert.match(retired,/Não fabricamos mais cúpulas no formato sino/);
+ assert.doesNotMatch(retired,/data-pdp-buy|product-config/);
  assert.ok(readFileSync('tecidos-e-acabamentos.html','utf8').includes('Somente essas cinco cores'));
  assert.ok(readFileSync('vercel.json','utf8').includes('cupula-sino-off-white-18x45x31.html'));
  assert.doesNotThrow(()=>new Function(store));

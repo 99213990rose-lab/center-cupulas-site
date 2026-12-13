@@ -216,6 +216,7 @@ Deno.serve(async(req:Request)=>{
     const action=body.action==="payment"?"payment":body.action==="submit"?"submit":"preview";
     const items=Array.isArray(body.items)?body.items:[];
     if(!items.length||items.length>20)return json({error:"invalid_cart"},400,origin);
+    if(items.some((item:Item)=>item?.format==="bell"))return json({error:"format_discontinued",requires_review:true},422,origin);
 
     const data=await loadData();
     const priced=items.map((x:Item)=>priceItem(x,data));

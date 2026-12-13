@@ -71,6 +71,7 @@ export default async function handler(req, res) {
         (pickup && shippingSelection.price !== 0)) {
       return json(res, 400, { error: 'complete_order_and_shipping_required' });
     }
+    if (items.some(item => item.format === 'bell')) return json(res, 422, { error: 'format_discontinued' });
     // Current Center backend recalculates each item and verifies selected freight on submission.
     const quoteResponse = await fetch(QUOTE_API, {
       method: 'POST',

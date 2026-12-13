@@ -8,7 +8,7 @@
   // Enquanto estiver ausente, o card usa apenas o tratamento gráfico neutro.
   const references = [
     ['01', '11 × 27 × 18', 'referencias/ref-01.webp', 1920, 1080, 'conica'], ['02', '13 × 30 × 20', 'referencias/ref-02.webp', 1920, 1080, 'conica'], ['03', '35 × 35 × 23', 'referencias/ref-03.webp', 1920, 1080, 'drum'],
-    ['04', '28 × 28 × 19', 'referencias/ref-04.webp', 1920, 1080, 'drum'], ['05', '43 × 43 × 27', 'referencias/ref-05.webp', 1920, 1080, 'drum'], ['06', '18 × 45 × 31', 'referencias/ref-06.webp', 1920, 1080, 'bell'],
+    ['04', '28 × 28 × 19', 'referencias/ref-04.webp', 1920, 1080, 'drum'], ['05', '43 × 43 × 27', 'referencias/ref-05.webp', 1920, 1080, 'drum'],
     ['07', '50 × 50 × 31', 'referencias/ref-07.webp', 1920, 1080, 'drum'], ['08', '25 × 60 × 35', 'referencias/ref-08.webp', 1920, 1080, 'piramidal-quadrada'], ['09', '26 × 26 × 17', 'referencias/ref-09.webp', 1920, 1080, 'cubo'],
     ['10', '30 × 30 × 20', 'referencias/ref-10.webp', 1920, 1080, 'octogonal'], ['11', '13 × 35 × 23', 'referencias/ref-11.webp', 1672, 941, 'conica'], ['12', '20 × 35 × 25', 'referencias/ref-12.webp', 1672, 941, 'conica'],
     ['13', '10 × 30 × 15', 'referencias/ref-13.webp', 1672, 941, 'conica'], ['14', '10 × 35 × 23', 'referencias/ref-14.webp', 1672, 941, 'conica'], ['15', '30 × 40 × 35', 'referencias/ref-15.webp', 1672, 941, 'conica'],
@@ -163,7 +163,6 @@
   const formats = [
     { key: 'conica', label: 'Cônica / Empire', alt: 'Cúpula cônica em perspectiva' },
     { key: 'drum', label: 'Drum / Cilíndrica', alt: 'Cúpula cilíndrica em perspectiva' },
-    { key: 'bell', label: 'Bell / Sino', alt: 'Cúpula estilo sino em perspectiva' },
     { key: 'oval', label: 'Oval', alt: 'Cúpula oval em perspectiva' },
     { key: 'piramidal-quadrada', label: 'Piramidal quadrada', alt: 'Cúpula piramidal quadrada em perspectiva' },
     { key: 'piramidal-retangular', label: 'Piramidal retangular', alt: 'Cúpula piramidal retangular em perspectiva' },
@@ -400,7 +399,7 @@
                 '</div>',
                 '<label class="form-field custom-quantity-field" hidden><span>Outra quantidade</span><input type="number" min="1" step="1" inputmode="numeric" data-field="custom-quantity" placeholder="Ex.: 30"></label>',
               '</div>',
-              '<label class="form-field observations-field"><span>Observações <small>(opcional)</small></span><textarea rows="3" maxlength="500" data-field="observations" placeholder="Inclua somente detalhes relevantes para a avaliação."></textarea></label>',
+              '<label class="form-field observations-field"><span>Observações <small>(opcional)</small></span><textarea rows="3" maxlength="500" data-field="observations" placeholder="Inclua detalhes relevantes. Não fabricamos o formato sino."></textarea></label>',
             '</fieldset>',
             '<p class="config-error" id="' + prefix + '-error-2" data-step-error role="alert" hidden></p>',
           '</section>',
@@ -1012,7 +1011,7 @@
   const catalogQuery = new URLSearchParams(window.location.search);
   const requestedFormat = catalogQuery.get('formato');
   const allowedFormats = new Set([
-    'conica', 'drum', 'bell', 'piramidal-quadrada',
+    'conica', 'drum', 'piramidal-quadrada',
     'cubo', 'oval', 'piramidal-retangular'
   ]);
   if (!catalogQuery.has('ref') && requestedFormat && allowedFormats.has(requestedFormat)) {
@@ -1033,7 +1032,9 @@
   }
 
   const requestedReference = catalogQuery.get('ref');
-  if (requestedReference) {
+  if (requestedFormat === 'bell' || (requestedReference && String(requestedReference).padStart(2, '0') === '06')) {
+    window.location.replace('cupula-sino-off-white-18x45x31.html');
+  } else if (requestedReference && references.some(item => item.reference === String(requestedReference).padStart(2, '0'))) {
     const reference = getReference(requestedReference);
     const requestedCard = grid.querySelector('[data-reference="' + reference.reference + '"]');
     if (requestedCard) window.setTimeout(() => openConfigurator(reference, requestedCard.querySelector('[data-card-open]')), 180);
