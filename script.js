@@ -115,7 +115,7 @@
 
     if (/(^|\.)google\./.test(host)) return { source: 'google', medium: 'organic', referrerHost: host };
     if (host === 'bing.com' || host.endsWith('.bing.com')) return { source: 'bing', medium: 'organic', referrerHost: host };
-    if (host === 'l.instagram.com' || host.endsWith('.instagram.com')) return { source: 'instagram', medium: 'referral', referrerHost: host };
+    if (host === 'instagram.com' || host.endsWith('.instagram.com')) return { source: 'instagram', medium: 'referral', referrerHost: host };
     if (host === 'facebook.com' || host.endsWith('.facebook.com')) return { source: 'facebook', medium: 'referral', referrerHost: host };
     if (host === 'com.google.android.gm' || host === 'mail.google.com') return { source: 'gmail', medium: 'email', referrerHost: host };
     return { source: host, medium: 'referral', referrerHost: host };
@@ -142,11 +142,18 @@
     };
 
     const hasExplicit = Boolean(explicit.source || explicit.medium || explicit.campaign || hasGoogleClick || hasMetaClick);
-    const current = hasExplicit ? explicit : {
+    // Keep the acquisition source when the visitor continues through internal pages.
+    let prior = null;
+    try { prior = JSON.parse(safeStorage.get(window.sessionStorage, 'centerCupulasAttribution') || 'null'); } catch {}
+    const current = hasExplicit ? {
+      ...explicit,
+      source: explicit.source || (hasMetaClick && referrer.source === 'direct' ? 'meta' : referrer.source),
+      medium: explicit.medium || (hasMetaClick && referrer.source === 'direct' ? 'unknown' : referrer.medium)
+    } : (referrer.source === 'direct' && prior && typeof prior === 'object' && prior.source ? prior : {
       ...explicit,
       source: referrer.source || 'direct',
       medium: referrer.medium || 'none'
-    };
+    });
 
     const firstKey = 'centerCupulasFirstTouch';
     const lastKey = 'centerCupulasAttribution';
@@ -155,7 +162,7 @@
     if (!existingFirst) {
       safeStorage.set(window.localStorage, firstKey, JSON.stringify({
         ...current,
-        landingPage: window.location.pathname + window.location.search,
+        landingPage: window.location.pathname,
         capturedAt: new Date().toISOString()
       }));
     }
@@ -173,7 +180,7 @@
 
   let attribution = readAttribution();
   let sessionId = window.CenterPrivacyConsent?.enabled('analytics') ? getSessionId() : null;
-  const currentLandingPage = () => attribution.firstTouch?.landingPage || window.location.pathname;
+  const currentLandingPage = () => String(attribution.firstTouch?.landingPage || window.location.pathname).split(/[?#]/)[0];
 
   const placementFor = (element) => {
     if (!element) return 'unknown';
@@ -337,7 +344,11 @@
     });
   }
 
-  sendWebEvent('page_view', { placement: 'page' });
+  let pageViewSent = false;
+  const recordPageView = () => {
+    if (!pageViewSent && sendWebEvent('page_view', { placement: 'page' })) pageViewSent = true;
+  };
+  recordPageView();
   window.addEventListener('center-privacy-consent', () => {
     if (!window.CenterPrivacyConsent?.enabled('analytics')) {
       attribution = { source: 'direct', medium: 'none', campaign: '', firstTouch: null, referrerHost: '' };
@@ -346,7 +357,7 @@
     }
     attribution = readAttribution();
     sessionId = getSessionId();
-    sendWebEvent('page_view', { placement: 'page' });
+    recordPageView();
   });
 
   window.CenterCupulas = {

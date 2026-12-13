@@ -67,7 +67,7 @@
         observations:'',preview_image:'assets/catalogo/variants/'+p.image,
         quote_snapshot:{unit_price:q.unit_price,total:q.total,confidence:q.confidence,
           exact_reference:q.exact_reference,engine_version:q.engine_version}});
-      window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'storefront',ctaText:'curated_product'});
+      window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'storefront',ctaText:p.id});
       window.location.assign('carrinho.html');
     },{once:true});
   }catch{
