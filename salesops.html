@@ -357,7 +357,7 @@ async function loadCommercial(){
  try{
   const {data:{session}}=await sb.auth.getSession();
   if(!session)throw Error('session');
-  const response=await fetch('/api/commercial-report',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
+  const response=await fetch('/api/salesops-meta?action=commercial-report',{headers:{Authorization:'Bearer '+session.access_token},cache:'no-store'});
   if(!response.ok)throw Error('unavailable');
   const r=await response.json();
   if(seq!==commercialSeq)return;
