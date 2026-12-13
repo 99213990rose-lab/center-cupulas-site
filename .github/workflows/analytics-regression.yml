@@ -6,6 +6,14 @@ on:
       - privacy-consent.js
       - loja.js
       - produto.js
+      - catalogo.js
+      - carrinho.js
+      - cupula-sino-off-white-18x45x31.html
+      - sitemap.xml
+      - api/mercadopago/create-checkout.js
+      - supabase/functions/public-cart-checkout/index.ts
+      - supabase/functions/public-pricing-quote/index.ts
+      - .github/tests/retire-bell.test.mjs
       - .github/tests/product-offer.test.mjs
       - .github/tests/analytics.test.mjs
       - .github/tests/analytics-browser.html
@@ -21,7 +29,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node --check script.js && node --check privacy-consent.js && node --check loja.js && node --check produto.js
+      - run: node --check script.js && node --check privacy-consent.js && node --check loja.js && node --check produto.js && node --check catalogo.js && node --check carrinho.js
       - run: node --test .github/tests/analytics.test.mjs .github/tests/product-offer.test.mjs
 
       - name: Isolated Chromium consent and analytics smoke test
