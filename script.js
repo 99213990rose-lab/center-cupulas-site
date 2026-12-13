@@ -223,20 +223,19 @@
     };
 
     const body = JSON.stringify(payload);
+    // A credential-free, CORS-safelisted request avoids the preflight required
+    // by a cross-origin application/json beacon. The collector parses JSON text.
+    // Keepalive lets the request complete when the visitor navigates away.
     try {
-      if (navigator.sendBeacon) {
-        const sent = navigator.sendBeacon(TRACKING_ENDPOINT, new Blob([body], { type: 'application/json' }));
-        if (sent) return payload;
-      }
-    } catch {}
-
-    fetch(TRACKING_ENDPOINT, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-      credentials: 'omit'
-    }).catch(() => {});
+      fetch(TRACKING_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body,
+        keepalive: true,
+        credentials: 'omit',
+        mode: 'cors'
+      }).catch(() => {});
+    } catch { /* Optional analytics must not interrupt the storefront. */ }
 
     return payload;
   };
