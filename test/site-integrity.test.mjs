@@ -237,3 +237,24 @@ test('privacy consent never interrupts a first-time visitor', () => {
   assert.ok(script.includes("'[data-open-privacy-settings]'"), 'preferences must remain accessible from footer');
   assert.ok(script.includes("panel.hidden = true"), 'dialog must start hidden');
 });
+
+
+test('commercial category pages link to active purchasing pages and preserve customization',()=>{
+ const groups={
+  'cupulas-conicas.html':['cupula-conica-bege-20x35x25.html','cupula-conica-off-white-10x35x23.html','cupula-conica-branca-27x35x26.html'],
+  'cupulas-cilindricas.html':['cupula-cilindrica-off-white-25x25x15.html','cupula-cilindrica-bege-40x40x25.html','cupula-cilindrica-preta-45x45x30.html'],
+  'cupulas-quadradas.html':['cupula-piramidal-quadrada-branca-15x30x20.html']
+ };
+ for(const [file,products] of Object.entries(groups)){
+  const html=readFileSync(file,'utf8');
+  assert.match(html,/href="#comprar"/);
+  assert.match(html,/id="comprar"/);
+  assert.ok(html.includes('Personalizar medidas'));
+  for(const product of products){
+   assert.ok(html.includes('href="'+product+'"'),file+' missing '+product);
+   const pdp=readFileSync(product,'utf8');
+   assert.ok(pdp.includes('data-pdp-buy')&&pdp.includes('product-config'));
+  }
+  assert.doesNotMatch(html,/href="cupula-sino-/);
+ }
+});
