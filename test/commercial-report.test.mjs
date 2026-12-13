@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler,{summarize} from '../api/commercial-report.js';
+import {summarize} from '../lib/commercial-report.mjs';
+import route from '../api/salesops-meta.js';
+const handler=(req,res)=>route({...req,query:{...req.query,action:'commercial-report'}},res);
 const now=new Date('2026-12-13T15:00:00Z');
 test('reconciled sales exclude internal test and unpaid quotes, unique sessions are independent',()=>{
  const orders=[{quote_id:'q1',payment_status:'paid',amount_paid:100.25,paid_at:'2026-12-13T01:00:00Z'},{quote_id:'q2',payment_status:'paid',amount_paid:99,paid_at:now.toISOString()},{quote_id:'q3',payment_status:'paid',amount_paid:70,paid_at:now.toISOString()}];
