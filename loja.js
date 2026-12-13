@@ -10,9 +10,11 @@
   {id:'drum-40-40-25',ref:'38',name:'Cúpula cilíndrica bege',format:'drum',label:'Drum / Cilíndrica',top:40,bottom:40,height:25,material:'Algodão',color:'Bege',image:'drum-tricoline-bege.webp'},
   {id:'conica-10-35-23',ref:'14',name:'Cúpula cônica off-white',format:'conica',label:'Cônica / Empire',top:10,bottom:35,height:23,material:'Algodão',color:'Off White',image:'conica-tricoline-offwhite.webp'},
   {id:'drum-45-45-30',ref:'39',name:'Cúpula cilíndrica preta',format:'drum',label:'Drum / Cilíndrica',top:45,bottom:45,height:30,material:'Algodão',color:'Preto',image:'drum-tricoline-preto.webp'},
-  {id:'conica-27-35-26',ref:'33',name:'Cúpula cônica branca',format:'conica',label:'Cônica / Empire',top:27,bottom:35,height:26,material:'Algodão',color:'Branco',image:'conica-tricoline-branco.webp'}
+  {id:'conica-27-35-26',ref:'33',name:'Cúpula cônica branca',format:'conica',label:'Cônica / Empire',top:27,bottom:35,height:26,material:'Algodão',color:'Branco',image:'conica-tricoline-branco.webp'},
+  {id:'conica-30-40-25',ref:'35',name:'Cúpula cônica preta',format:'conica',label:'Cônica / Empire',top:30,bottom:40,height:25,material:'Algodão',color:'Preto',image:'conica-tricoline-preto.webp'},
+  {id:'conica-10-30-15',ref:'13',name:'Cúpula cônica bege',format:'conica',label:'Cônica / Empire',top:10,bottom:30,height:15,material:'Algodão',color:'Bege',image:'conica-tricoline-bege.webp'}
  ];
- const detailUrls={"conica-20-35-25":"cupula-conica-bege-20x35x25.html","drum-25-25-15":"cupula-cilindrica-off-white-25x25x15.html","piramidal-15-30-20":"cupula-piramidal-quadrada-branca-15x30x20.html","drum-40-40-25":"cupula-cilindrica-bege-40x40x25.html","conica-10-35-23":"cupula-conica-off-white-10x35x23.html","drum-45-45-30":"cupula-cilindrica-preta-45x45x30.html","conica-27-35-26":"cupula-conica-branca-27x35x26.html"};
+ const detailUrls={"conica-20-35-25":"cupula-conica-bege-20x35x25.html","drum-25-25-15":"cupula-cilindrica-off-white-25x25x15.html","piramidal-15-30-20":"cupula-piramidal-quadrada-branca-15x30x20.html","drum-40-40-25":"cupula-cilindrica-bege-40x40x25.html","conica-10-35-23":"cupula-conica-off-white-10x35x23.html","drum-45-45-30":"cupula-cilindrica-preta-45x45x30.html","conica-27-35-26":"cupula-conica-branca-27x35x26.html","conica-30-40-25":"cupula-conica-preta-30x40x25.html","conica-10-30-15":"cupula-conica-bege-10x30x15.html"};
  const cash=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
  const searchQuery=(new URLSearchParams(window.location.search).get('q')||'').trim().slice(0,90);
  const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/×/g,'x').replace(/[^a-z0-9]+/g,' ').trim();
