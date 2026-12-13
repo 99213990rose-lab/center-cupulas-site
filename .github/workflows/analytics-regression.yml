@@ -1,0 +1,21 @@
+name: Analytics regression
+on:
+  pull_request:
+    paths:
+      - script.js
+      - privacy-consent.js
+      - .github/tests/analytics.test.mjs
+      - .github/workflows/analytics-regression.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5ad5ee9781e6ee8d5c54b8fef75a
+        with:
+          persist-credentials: false
+      - run: node --check script.js && node --check privacy-consent.js
+      - run: node --test .github/tests/analytics.test.mjs
