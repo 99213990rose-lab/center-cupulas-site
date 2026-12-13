@@ -142,11 +142,14 @@
     };
 
     const hasExplicit = Boolean(explicit.source || explicit.medium || explicit.campaign || hasGoogleClick || hasMetaClick);
-    const current = hasExplicit ? explicit : {
+    // Keep the acquisition source when the visitor continues through internal pages.
+    let prior = null;
+    try { prior = JSON.parse(safeStorage.get(window.sessionStorage, 'centerCupulasAttribution') || 'null'); } catch {}
+    const current = hasExplicit ? explicit : (referrer.source === 'direct' && prior && typeof prior === 'object' && prior.source ? prior : {
       ...explicit,
       source: referrer.source || 'direct',
       medium: referrer.medium || 'none'
-    };
+    });
 
     const firstKey = 'centerCupulasFirstTouch';
     const lastKey = 'centerCupulasAttribution';
@@ -155,7 +158,7 @@
     if (!existingFirst) {
       safeStorage.set(window.localStorage, firstKey, JSON.stringify({
         ...current,
-        landingPage: window.location.pathname + window.location.search,
+        landingPage: window.location.pathname,
         capturedAt: new Date().toISOString()
       }));
     }
@@ -173,7 +176,7 @@
 
   let attribution = readAttribution();
   let sessionId = window.CenterPrivacyConsent?.enabled('analytics') ? getSessionId() : null;
-  const currentLandingPage = () => attribution.firstTouch?.landingPage || window.location.pathname;
+  const currentLandingPage = () => String(attribution.firstTouch?.landingPage || window.location.pathname).split(/[?#]/)[0];
 
   const placementFor = (element) => {
     if (!element) return 'unknown';
@@ -337,7 +340,11 @@
     });
   }
 
-  sendWebEvent('page_view', { placement: 'page' });
+  let pageViewSent = false;
+  const recordPageView = () => {
+    if (!pageViewSent && sendWebEvent('page_view', { placement: 'page' })) pageViewSent = true;
+  };
+  recordPageView();
   window.addEventListener('center-privacy-consent', () => {
     if (!window.CenterPrivacyConsent?.enabled('analytics')) {
       attribution = { source: 'direct', medium: 'none', campaign: '', firstTouch: null, referrerHost: '' };
@@ -346,7 +353,7 @@
     }
     attribution = readAttribution();
     sessionId = getSessionId();
-    sendWebEvent('page_view', { placement: 'page' });
+    recordPageView();
   });
 
   window.CenterCupulas = {
