@@ -17,6 +17,7 @@ on:
       - .github/tests/product-offer.test.mjs
       - .github/tests/analytics.test.mjs
       - .github/tests/analytics-browser.html
+      - .github/tests/analytics-transport.py
       - .github/workflows/analytics-regression.yml
   workflow_dispatch:
 permissions:
@@ -41,3 +42,6 @@ jobs:
           chrome="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           timeout 45s "$chrome" --headless --no-sandbox --disable-dev-shm-usage --disable-background-networking --no-first-run --user-data-dir="$(mktemp -d)" --virtual-time-budget=4000 --dump-dom 'http://127.0.0.1:8765/.github/tests/analytics-browser.html?utm_source=google&utm_medium=cpc' >/tmp/center-browser.html
           grep -q 'data-result="pass"' /tmp/center-browser.html || { grep 'id="result"' /tmp/center-browser.html; exit 1; }
+
+      - name: Real cross-origin analytics transport
+        run: python3 .github/tests/analytics-transport.py
