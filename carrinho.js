@@ -741,7 +741,9 @@
       window.CenterCupulas?.sendWebEvent?.('checkout_error', {
         placement: 'cart_checkout', ctaText: 'checkout_failed'
       });
-      const message = error?.message === 'payment_account_authentication_failed'
+      const message = error?.message === 'format_discontinued'
+        ? 'O modelo sino não é mais fabricado. Retire esse item do carrinho para continuar.'
+        : error?.message === 'payment_account_authentication_failed'
         ? 'O pagamento está temporariamente indisponível. Nossa equipe está ajustando a conexão com o Mercado Pago.'
         : error?.message === 'payment_account_verification_required'
         ? 'O Mercado Pago solicitou uma atualização cadastral da loja. Tente novamente mais tarde.'
