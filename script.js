@@ -115,7 +115,7 @@
 
     if (/(^|\.)google\./.test(host)) return { source: 'google', medium: 'organic', referrerHost: host };
     if (host === 'bing.com' || host.endsWith('.bing.com')) return { source: 'bing', medium: 'organic', referrerHost: host };
-    if (host === 'l.instagram.com' || host.endsWith('.instagram.com')) return { source: 'instagram', medium: 'referral', referrerHost: host };
+    if (host === 'instagram.com' || host.endsWith('.instagram.com')) return { source: 'instagram', medium: 'referral', referrerHost: host };
     if (host === 'facebook.com' || host.endsWith('.facebook.com')) return { source: 'facebook', medium: 'referral', referrerHost: host };
     if (host === 'com.google.android.gm' || host === 'mail.google.com') return { source: 'gmail', medium: 'email', referrerHost: host };
     return { source: host, medium: 'referral', referrerHost: host };
@@ -145,7 +145,11 @@
     // Keep the acquisition source when the visitor continues through internal pages.
     let prior = null;
     try { prior = JSON.parse(safeStorage.get(window.sessionStorage, 'centerCupulasAttribution') || 'null'); } catch {}
-    const current = hasExplicit ? explicit : (referrer.source === 'direct' && prior && typeof prior === 'object' && prior.source ? prior : {
+    const current = hasExplicit ? {
+      ...explicit,
+      source: explicit.source || (hasMetaClick && referrer.source === 'direct' ? 'meta' : referrer.source),
+      medium: explicit.medium || (hasMetaClick && referrer.source === 'direct' ? 'unknown' : referrer.medium)
+    } : (referrer.source === 'direct' && prior && typeof prior === 'object' && prior.source ? prior : {
       ...explicit,
       source: referrer.source || 'direct',
       medium: referrer.medium || 'none'
