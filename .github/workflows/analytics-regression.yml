@@ -4,6 +4,7 @@ on:
     paths:
       - script.js
       - privacy-consent.js
+      - loja.js
       - .github/tests/analytics.test.mjs
       - .github/workflows/analytics-regression.yml
   workflow_dispatch:
@@ -17,5 +18,5 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node --check script.js && node --check privacy-consent.js
+      - run: node --check script.js && node --check privacy-consent.js && node --check loja.js
       - run: node --test .github/tests/analytics.test.mjs
