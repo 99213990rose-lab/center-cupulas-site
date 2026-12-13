@@ -64,4 +64,63 @@ test('analytics attribution and consent regression', () => {
   assert.equal(events[0].source,'direct');
   handlers['center-privacy-consent']();
   assert.equal(events.length,1);
+  window.location={pathname:'/',search:'?utm_campaign=only'};
+  document.referrer='https://www.instagram.com/';
+  result=run();
+  assert.equal(result.attribution.source,'instagram');
+  assert.equal(result.attribution.medium,'referral');
+  window.location={pathname:'/',search:'?fbclid=test'};
+  document.referrer='';
+  result=run();
+  assert.equal(result.attribution.source,'meta');
+  assert.equal(result.attribution.medium,'unknown');
+});
+
+test('first-visit choice, refusal and revocation', () => {
+  function harness(path, local=storage(), session=storage()) {
+    const scripts=[], nodes=new Map(), events=[];
+    let panel, reloads=0, focus=0;
+    function element() {
+      return { hidden:true, checked:false, dataset:{}, handlers:{}, setAttribute(){},
+        addEventListener(n,f){this.handlers[n]=f}, focus(){focus++},
+        querySelector(s){if(!nodes.has(s))nodes.set(s,element());return nodes.get(s)} };
+    }
+    const document={readyState:'complete', createElement:()=>element(), querySelector:()=>null,
+      head:{appendChild(s){scripts.push(s.src)}}, body:{appendChild(s){panel=s}}, addEventListener(){}};
+    const window={localStorage:local,sessionStorage:session,location:{pathname:path,reload(){reloads++}},
+      dispatchEvent(e){events.push(e.type)}};
+    vm.runInNewContext(privacy,{window,document,CustomEvent:class{constructor(type){this.type=type}}});
+    return {window,local,session,scripts,nodes,events,panel,get reloads(){return reloads},get focus(){return focus}};
+  }
+  const h=harness('/loja.html');
+  assert.equal(h.panel.hidden,false);
+  assert.equal(h.focus,0);
+  assert.equal(h.nodes.get('[name="privacy-analytics"]').checked,false);
+  assert.equal(h.nodes.get('[name="privacy-marketing"]').checked,false);
+  assert.equal(h.scripts.length,0);
+  h.nodes.get('[data-privacy-reject]').handlers.click();
+  assert.equal(h.panel.hidden,true);
+  assert.equal(h.scripts.length,0);
+  const k=harness('/loja.html',h.local,h.session);
+  assert.equal(k.panel.hidden,true);
+  k.window.CenterPrivacyConsent.open();
+  k.nodes.get('[name="privacy-analytics"]').checked=true;
+  k.nodes.get('[data-privacy-save]').handlers.click();
+  assert.deepEqual(k.scripts,['/_vercel/insights/script.js']);
+  assert.equal(k.window.CenterPrivacyConsent.enabled('marketing'),false);
+  k.local.setItem('centerCupulasFirstTouch','test');
+  k.session.setItem('centerCupulasSessionId','test');
+  k.session.setItem('centerCupulasAttribution','test');
+  k.window.CenterPrivacyConsent.save({analytics:false,marketing:false});
+  assert.equal(k.reloads,1);
+  assert.equal(k.local.getItem('centerCupulasFirstTouch'),null);
+  assert.equal(k.session.getItem('centerCupulasSessionId'),null);
+  assert.equal(k.session.getItem('centerCupulasAttribution'),null);
+  assert.equal(harness('/carrinho.html').panel.hidden,true);
+  assert.equal(harness('/meus-pedidos.html').panel.hidden,true);
+  const m=harness('/');
+  m.nodes.get('[data-privacy-accept]').handlers.click();
+  assert.equal(m.scripts.length,2);
+  assert.equal(m.window.CenterPrivacyConsent.enabled('analytics'),true);
+  assert.equal(m.window.CenterPrivacyConsent.enabled('marketing'),true);
 });
