@@ -30,7 +30,7 @@ test('analytics attribution and consent regression', () => {
   const document = { referrer: 'https://google.com/', title: 'Test' };
   const context = { window, document, navigator: {}, URL, URLSearchParams,
     fetch: (_,opt) => { events.push(JSON.parse(opt.body)); return Promise.resolve({ok:true}); } };
-  const run = () => vm.runInNewContext(tracking, context);
+  const run = () => vm.runInNewContext(tracking, { ...context });
   let result = run();
   assert.equal(result.attribution.source,'google');
   assert.equal(result.attribution.medium,'cpc');
