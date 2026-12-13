@@ -1,3 +1,4 @@
+import commercialReport from '../lib/commercial-report.mjs';
 // Only authenticated requests are forwarded to allowlisted Supabase management functions.
 // Never surface upstream raw error bodies or exception text to the browser.
 const BASE = 'https://nygjkojgvbdhemvfsqug.supabase.co/functions/v1/';
@@ -8,6 +9,7 @@ const ACTIONS = Object.freeze({
 });
 const fail = (res, status, code) => res.status(status).json({ error: code });
 export default async function handler(req, res) {
+  if (req.query?.action === 'commercial-report') return commercialReport(req, res);
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
