@@ -85,12 +85,12 @@
     if (panel) panel.hidden = true;
   }
 
-  function open() {
+  function open(focus = true) {
     if (!panel) return;
     panel.querySelector('[name="privacy-analytics"]').checked = enabled('analytics');
     panel.querySelector('[name="privacy-marketing"]').checked = enabled('marketing');
     panel.hidden = false;
-    panel.querySelector('[data-privacy-accept]')?.focus({ preventScroll: true });
+    if (focus) panel.querySelector('[data-privacy-reject]')?.focus({ preventScroll: true });
   }
 
   function render() {
@@ -114,7 +114,7 @@
         '<div class="privacy-consent__actions">',
           '<button type="button" class="privacy-consent__secondary" data-privacy-reject>Somente essenciais</button>',
           '<button type="button" class="privacy-consent__secondary" data-privacy-save>Salvar escolhas</button>',
-          '<button type="button" class="privacy-consent__primary" data-privacy-accept>Permitir opcionais</button>',
+          '<button type="button" class="privacy-consent__secondary" data-privacy-accept>Permitir opcionais</button>',
         '</div>',
       '</div>'
     ].join('');
@@ -129,8 +129,10 @@
       const button = event.target.closest?.('[data-open-privacy-settings]');
       if (button) { event.preventDefault(); open(); }
     });
-    // First-time visitors can browse immediately. Optional trackers stay disabled
-    // unless the visitor explicitly opens preferences and opts in.
+    // Offer a real choice on the first visit, without preselecting optional tracking,
+    // moving focus automatically, or interrupting checkout/account pages.
+    const path = window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+    if (!preferences && !['/carrinho', '/meus-pedidos'].includes(path)) open(false);
   }
 
   window.CenterPrivacyConsent = { enabled, open, save, read: () => preferences };
