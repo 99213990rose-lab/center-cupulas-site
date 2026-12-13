@@ -60,6 +60,10 @@
     const wasEnabled = analyticsLoaded || marketingLoaded;
     preferences = { version: 1, analytics: Boolean(next.analytics), marketing: Boolean(next.marketing) };
     try { window.localStorage.setItem(KEY, JSON.stringify(preferences)); } catch {}
+    if (!preferences.analytics) {
+      try { window.localStorage.removeItem('centerCupulasFirstTouch'); } catch {}
+      try { window.sessionStorage.removeItem('centerCupulasAttribution'); window.sessionStorage.removeItem('centerCupulasSessionId'); } catch {}
+    }
     close();
     if (wasEnabled && ((!preferences.analytics && analyticsLoaded) || (!preferences.marketing && marketingLoaded))) {
       // Already loaded scripts cannot be safely unloaded; a reload enforces revocation.
