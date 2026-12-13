@@ -1,0 +1,23 @@
+name: Merchant readiness
+on:
+  pull_request:
+    paths:
+      - scripts/merchant-preflight.mjs
+      - .github/tests/merchant-preflight.test.mjs
+      - .github/workflows/merchant-readiness.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node --test .github/tests/merchant-preflight.test.mjs
+      - name: Catalog readiness (no submission)
+        run: node scripts/merchant-preflight.mjs
+      - name: Read-only live pricing comparison (no order or payment)
+        run: node scripts/merchant-preflight.mjs --live
