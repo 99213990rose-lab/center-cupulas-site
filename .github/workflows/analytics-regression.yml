@@ -5,6 +5,8 @@ on:
       - script.js
       - privacy-consent.js
       - loja.js
+      - produto.js
+      - .github/tests/product-offer.test.mjs
       - .github/tests/analytics.test.mjs
       - .github/tests/analytics-browser.html
       - .github/workflows/analytics-regression.yml
@@ -19,8 +21,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - run: node --check script.js && node --check privacy-consent.js && node --check loja.js
-      - run: node --test .github/tests/analytics.test.mjs
+      - run: node --check script.js && node --check privacy-consent.js && node --check loja.js && node --check produto.js
+      - run: node --test .github/tests/analytics.test.mjs .github/tests/product-offer.test.mjs
 
       - name: Isolated Chromium consent and analytics smoke test
         run: |

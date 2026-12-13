@@ -13,11 +13,32 @@
  let freightSeq=0,freightRequest=null;
  const resetFreight=()=>{++freightSeq;freightRequest?.abort();if(freightResult)freightResult.textContent='';};
  const money=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+ // Enrich the existing Product graph only after the same live price used by the
+ // purchase button is confirmed for one unit. Never publish guessed prices.
+ const productSchemaNode=[...document.querySelectorAll('script[type="application/ld+json"]')].find(node=>{
+   try{return JSON.parse(node.textContent)['@graph']?.some(item=>item['@type']==='Product')}catch{return false}
+ });
+ let originalProductSchema=null;
+ try{if(productSchemaNode)originalProductSchema=JSON.parse(productSchemaNode.textContent)}catch{}
+ function updateProductOffer(quote, count) {
+   if(!productSchemaNode||!originalProductSchema)return;
+   try{
+     const graph=JSON.parse(JSON.stringify(originalProductSchema));
+     const product=graph['@graph'].find(item=>item['@type']==='Product');
+     if(!product)return;
+     // Initial HTML carries no offer; restore it on failure or quantity change.
+     if(quote&&count===1&&Number.isFinite(Number(quote.total))&&Number(quote.total)>0){
+       product.offers={'@type':'Offer',priceCurrency:'BRL',price:Number(Number(quote.total).toFixed(2)),url:product.url,
+         seller:{'@type':'Organization',name:'Center Cúpulas'}};
+     }
+     productSchemaNode.textContent=JSON.stringify(graph);
+   }catch{/* SEO metadata must never interrupt purchasing. */}
+ }
  let seq=0,request=null,timer=null,current=null;
  const qty=()=>{const n=Number(quantity.value);return Number.isSafeInteger(n)&&n>=1&&n<=500?n:null};
  const quote=async()=>{
    const id=++seq;if(request)request.abort();request=new AbortController();
-   current=null;buy.disabled=true;buy.textContent='Consultando preço…';
+   current=null;updateProductOffer(null,0);buy.disabled=true;buy.textContent='Consultando preço…';
    const count=qty();
    if(!count){price.textContent='Quantidade inválida';status.textContent='Escolha de 1 a 500 unidades.';return}
    price.textContent='Calculando…';status.textContent='Calculando valor atualizado…';
@@ -32,12 +53,15 @@
         Number(q.quantity)!==count||!Number.isFinite(Number(q.total))||Number(q.total)<=0||
         !Number.isFinite(Number(q.unit_price))||Number(q.unit_price)<=0)throw Error('quote_unavailable');
      current={data:q,count};
+     updateProductOffer(q,count);
+
      price.textContent=money.format(Number(q.total));
      status.textContent=(count===1?'Total de 1 unidade':'Total de '+count+' unidades')+' · frete calculado abaixo.';
      buy.disabled=false;buy.textContent='Adicionar ao carrinho →';
+     if(count===1){try{window.CenterCupulas?.sendWebEvent?.('pricing_estimate_view',{placement:'product_detail',ctaText:p.id})}catch{/* Optional analytics must never block buying. */}}
    }catch{
      if(id!==seq)return;
-     current=null;buy.disabled=true;buy.textContent='Preço sob consulta';
+     current=null;updateProductOffer(null,0);buy.disabled=true;buy.textContent='Preço sob consulta';
      price.textContent='Preço sob consulta';
      status.textContent='Para esta configuração ou quantidade, utilize a cotação personalizada.';
    }finally{clearTimeout(timeout)}
@@ -45,7 +69,7 @@
  quantity.addEventListener('input',()=>{
    resetFreight();
    ++seq;if(request)request.abort();clearTimeout(timer);
-   current=null;buy.disabled=true;price.textContent='Calculando…';buy.textContent='Atualizando preço…';
+   current=null;updateProductOffer(null,0);buy.disabled=true;price.textContent='Calculando…';buy.textContent='Atualizando preço…';
    timer=setTimeout(quote,300);
  });
  buy.addEventListener('click',()=>{
