@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'none'; object-src 'none'; base-uri 'none'">
+<title>Isolated analytics browser regression</title>
+</head>
+<body>
+<button data-open-privacy-settings>Preferências</button>
+<output id="result" data-result="pending">pending</output>
+<script>
+window.testEvents=[];
+navigator.sendBeacon=()=>false;
+window.fetch=(_,options)=>{
+  if(options?.body) window.testEvents.push(JSON.parse(options.body));
+  return Promise.resolve({ok:true});
+};
+</script>
+<script src="../../privacy-consent.js"></script>
+<script src="../../script.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded',()=>{
+ const result=document.querySelector('#result');
+ const check=(condition,message)=>{if(!condition)throw Error(message)};
+ try {
+   const panel=document.querySelector('.privacy-consent');
+   check(panel && !panel.hidden,'first visit preference missing');
+   check(!document.querySelector('[name=privacy-analytics]').checked,'analytics preselected');
+   check(!document.querySelector('[name=privacy-marketing]').checked,'marketing preselected');
+   check(testEvents.length===0,'tracking before consent');
+   document.querySelector('[data-privacy-reject]').click();
+   check(panel.hidden && testEvents.length===0,'refusal not respected');
+   document.querySelector('[data-open-privacy-settings]').click();
+   document.querySelector('[name=privacy-analytics]').checked=true;
+   document.querySelector('[data-privacy-save]').click();
+   check(window.CenterPrivacyConsent.enabled('analytics'),'analytics not enabled');
+   check(!window.CenterPrivacyConsent.enabled('marketing'),'marketing unexpectedly enabled');
+   check(testEvents.length===1 && testEvents[0].event_type==='page_view','page view missing or duplicated');
+   check(testEvents[0].source==='google' && testEvents[0].medium==='cpc','campaign not preserved');
+   check(!testEvents[0].landing_page.includes('?'),'raw query retained');
+   window.CenterPrivacyConsent.save({analytics:true,marketing:false});
+   check(testEvents.length===1,'duplicate page_view on repeat consent');
+   window.CenterCupulas.sendWebEvent('cart_add',{placement:'storefront',ctaText:'fixture-product'});
+   check(testEvents.length===2 && testEvents[1].metadata.cta_text==='fixture-product','cart event missing');
+   check(!document.querySelector('[data-privacy-script=marketing]'),'marketing script loaded');
+   result.dataset.result='pass';result.textContent='All isolated browser checks passed';
+ } catch(e){result.dataset.result='fail';result.textContent=String(e);}
+});
+</script>
+</body>
+</html>
