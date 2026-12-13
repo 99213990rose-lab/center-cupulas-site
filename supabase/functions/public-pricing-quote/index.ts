@@ -184,6 +184,7 @@ Deno.serve(async (req: Request) => {
     const height = Number(body.height);
     const quantity = Math.max(1, Math.floor(Number(body.quantity || 1)));
     const publicFormat = String(body.format || "");
+    if (publicFormat === "bell") return json({ status: "consult", reason: "format_discontinued" }, 200, origin);
     const material = mapMaterial(String(body.material || ""));
     const format = mapFormat(publicFormat);
 
