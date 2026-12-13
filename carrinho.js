@@ -411,6 +411,14 @@
       return;
     }
     if (checkoutButton) checkoutButton.disabled = true;
+    if (items.some(item => item.format === 'bell')) {
+      previewLoading = false;
+      if (shippingBox) shippingBox.hidden = true;
+      if (totalEl) totalEl.textContent = 'Indisponível';
+      setStatus('warning', '<strong>O modelo sino não é mais fabricado.</strong><p>Retire esse item do carrinho para continuar com os demais produtos.</p>');
+      updateCheckoutAvailability();
+      return;
+    }
     if (totalEl) totalEl.textContent = 'Calculando…';
     try {
       const response = await fetch(ENDPOINT, {
