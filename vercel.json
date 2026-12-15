@@ -75,6 +75,10 @@
   ],
   "rewrites": [
     {
+      "source": "/google-shopping.xml",
+      "destination": "/api/catalogo?feed=google-shopping"
+    },
+    {
       "source": "/salesops",
       "destination": "/salesops.html"
     },
