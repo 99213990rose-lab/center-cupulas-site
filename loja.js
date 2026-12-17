@@ -71,7 +71,15 @@
     },{once:true});
   }catch{
     price.textContent='Preço sob consulta';
-    button.disabled=true;button.textContent='Cotação personalizada';
+    button.disabled=false;button.textContent='Solicitar orçamento';
+    button.addEventListener('click',()=>{
+      const message='Olá! Gostaria de solicitar um orçamento pelo site da Center Cúpulas.\n\n'+
+        'Modelo: '+p.label+' (REF. '+p.ref+')\n'+
+        'Medidas (superior × inferior × altura): '+p.top+' × '+p.bottom+' × '+p.height+' cm\n'+
+        'Tecido: '+p.material+'\nCor: '+p.color+'\nQuantidade: 1';
+      window.CenterCupulas?.sendWebEvent?.('whatsapp_click',{placement:'storefront_quote',ctaText:p.id});
+      window.location.assign('https://wa.me/5512983216069?text='+encodeURIComponent(message));
+    },{once:true});
     el.classList.add('store-card--consult');
   }finally{clearTimeout(timeout);}
  }
