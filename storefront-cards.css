@@ -62,3 +62,18 @@
   .store-page .store-measures {gap:0 12px}
   .store-page .store-measures a {padding:8px 0}
 }
+
+.store-refs {margin-top:28px}
+.store-refs h3 {font:500 clamp(1.5rem,2.3vw,2rem)/1.15 var(--serif);letter-spacing:-.025em;margin:0}
+.store-refs p {font-size:.9rem;color:#624f3d;line-height:1.5;margin:8px 0 16px}
+.store-refs__list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:12px}
+.store-refs__list a {
+  display:grid;gap:6px;padding:16px 42px 16px 16px;border:1px solid #e3dcd6;border-radius:12px;
+  max-width:420px;position:relative;color:#3a2d24;
+}
+.store-refs__list a:after {content:"→";position:absolute;top:50%;right:16px;transform:translateY(-50%);font-size:1.2rem}
+.store-refs__list a:is(:hover,:focus-visible) {border-color:#865634;background:#fcf9f6}
+.store-refs__list span {font-size:.8rem;color:#6d5947}
+.store-refs__list strong {font-size:1rem;font-variant-numeric:tabular-nums}
+.store-refs button,.store-custom p a {text-decoration:underline;text-underline-offset:4px;color:#6e482b;font-weight:700}
+.store-refs button {min-height:44px;background:none;border:0;padding:0;margin:8px 0 0;font-size:.9rem}

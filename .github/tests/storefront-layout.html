@@ -76,6 +76,18 @@
    select('[data-store-color]','Branco');
    check(shop.querySelector('.store-empty a'),'empty search recovery');
    await inspect('loja.html?q=20+x+35+x+25+cm',1);
+   const secondary=await inspect('loja.html?q=30x40x25');
+   const match=secondary.querySelector('[data-ref-list] a');
+   check(match?.getAttribute('href')==='modelos.html?ref=35','catalog reference search');
+   check(!secondary.querySelector('.store-card,.store-empty'),'catalog suggestion without invented price');
+   const selected=await load('modelos.html?ref=35');
+   check(selected.querySelector('#configurator').open,'reference configurator');
+   check(selected.querySelector('#configurator [data-field="reference"]').value==='35','reference prefill');
+   const customPage=await load(custom.pathname.split('/').pop()+custom.search+'#monte');
+   for(const [field,value] of Object.entries({upper:'45',lower:'45',height:'30'})){
+     check(customPage.querySelector('#monte [data-field="'+field+'"]').value===value,'custom '+field);
+   }
+   check(customPage.querySelector('#monte [data-field="color"]:checked').value==='Preto','custom color');
    for(const url of links)await inspect(url);
    const product=frame.contentDocument;
    const qty=product.querySelector('[data-pdp-qty]');
@@ -139,7 +151,11 @@
    kit.querySelectorAll('[data-increase]')[1].click();
    check(kit.defaultView.CenterCupulasCart.read()[1].quantity===4,'kits use pairs');
    check(kit.querySelector('[data-cart-count]').textContent==='5','unit and kit count');
-   await inspect('modelos.html');
+   const catalog=await inspect('modelos.html');
+   const search=catalog.querySelector('#catalog-search');
+   search.value='30 cm por 40 cm por 25 cm';
+   search.dispatchEvent(new catalog.defaultView.Event('input'));
+   check(catalog.querySelectorAll('#catalog-grid .model-card:not([hidden])').length===1,'catalog dimensions');
  }catch(error){errors.push(String(error)+' '+error.stack)}
  output.textContent=(errors.length?'FAIL ':'PASS ')+JSON.stringify({errors,results},null,2);
 })();

@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="minimal-ui.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.centercupulas.com.br/"},{"@type":"ListItem","position":2,"name":"Loja de cúpulas","item":"https://www.centercupulas.com.br/loja.html"}]}</script>
-<script defer src="privacy-consent.js"></script><script defer src="script.js"></script><script defer src="cart.js"></script><script defer src="loja.js"></script>
+<script defer src="privacy-consent.js"></script><script defer src="script.js"></script><script defer src="cart.js"></script><script defer src="catalogo.js" data-store-index></script><script defer src="loja.js"></script>
 <link rel="stylesheet" href="promo-2026.css">
 <script defer src="promo-2026.js"></script>
 <link rel="stylesheet" href="storefront-cards.css">
@@ -54,6 +54,8 @@
     <option value="conica">Cônica</option>
     <option value="drum">Cilíndrica</option>
     <option value="piramidal-quadrada">Quadrada</option>
+    <option value="piramidal-retangular">Retangular</option>
+    <option value="octogonal">Octogonal</option>
    </select>
   </label>
   <label>Cor
@@ -72,9 +74,15 @@
 <div class="store-section-heading"><h2 id="produtos-titulo" tabindex="-1">Produtos</h2><p class="shop-search-status" data-store-results role="status" aria-live="polite"></p></div>
 <p class="store-measures"><span>Topo × base × altura em cm · Fabricação sob encomenda</span><a href="guia-de-medidas.html">Como medir a cúpula</a></p>
 <div class="store-grid" data-store-products><p role="status">Carregando modelos…</p></div>
+<section class="store-refs" data-store-refs aria-labelledby="store-ref-title" hidden>
+ <h3 id="store-ref-title">Medidas do catálogo</h3>
+ <p>Selecione uma referência para escolher o tecido e consultar o preço.</p>
+ <div class="store-refs__list" data-ref-list></div>
+ <button type="button" data-more-refs hidden>Mostrar mais medidas</button>
+</section>
 <noscript><p>Ative o JavaScript para consultar os valores dos produtos. Você pode utilizar o <a href="modelos.html">catálogo de cúpulas</a>.</p></noscript>
 </div></section>
-<section class="store-custom"><div class="container store-custom__inner"><div><h2>Outro tamanho?</h2><p>Personalize medidas, tecido e cor.</p></div><a class="button button--gold" href="modelos.html#monte">Fazer sob medida →</a></div></section>
+<section class="store-custom"><div class="container store-custom__inner"><div><h2>Outro tamanho?</h2><p>Personalize medidas, tecido e cor ou <a href="modelos.html#catalog-grid">consulte todas as referências</a>.</p></div><a class="button button--gold" href="modelos.html#monte">Fazer sob medida →</a></div></section>
 
 </main>
 <footer class="footer"><div class="container footer__grid">

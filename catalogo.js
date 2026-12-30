@@ -201,6 +201,16 @@
     .toLowerCase();
 
   const getFormat = (key) => formats.find((format) => format.key === key) || formats[0];
+  // Share the same reference table with the shop without starting the configurator.
+  if (document.currentScript?.hasAttribute('data-store-index')) {
+    window.CenterCupulasReferences = references.map(item => ({
+      ref: item.reference,
+      format: item.formatKey,
+      label: getFormat(item.formatKey).label,
+      top: item.dimensions[0], bottom: item.dimensions[1], height: item.dimensions[2]
+    }));
+    return;
+  }
   const getCatalogVisual = (format, material = 'Tricoline', color = '') => {
     const imageSet = catalogImages[format.key] || catalogImages.conica;
     const imageMaterial = ['Algodão','Cru'].includes(material) ? 'Tricoline' : material;
@@ -275,11 +285,18 @@
   window.CenterCupulas?.observeReveals(grid);
 
   const applySearch = () => {
-    const query = normalize(state.search);
+    const query = normalize(state.search.replace(/(\d)\s*cm\b/gi,'$1')
+      .replace(/(\d)\s+por\s+(?=\d)/gi,'$1x')
+      .replace(/^(?:ref(?:er[eê]ncia)?\.?\s*)(\d{1,2})$/i,(_,n)=>'ref'+n.padStart(2,'0'))
+      .replace(/^\s*(\d+)\s+(\d+)\s+(\d+)\s*$/,'$1x$2x$3'));
     let visible = 0;
 
     [...grid.children].forEach((card) => {
-      const matchesSearch = !query || card.dataset.search.includes(query);
+      const item = getReference(card.dataset.reference);
+      const exactSize = /^\d+x\d+x\d+$/.test(query);
+      const matchesSearch = exactSize
+        ? item.dimensions.every((dimension,i) => dimension === Number(query.split('x')[i]))
+        : !query || card.dataset.search.includes(query);
       const show = matchesSearch;
       card.hidden = !show;
       card.setAttribute('aria-hidden', String(!show));
@@ -377,7 +394,7 @@
                 '<p>Todas as medidas são informadas em centímetros.</p>',
               '</div>',
               '<div class="measure-mode">',
-                '<label><input type="radio" name="' + prefix + '-measure-mode" value="suggested" data-field="measure-mode" checked><span><b>Usar referência sugerida</b><small>Escolha uma das 40 medidas</small></span></label>',
+                '<label><input type="radio" name="' + prefix + '-measure-mode" value="suggested" data-field="measure-mode" checked><span><b>Usar referência sugerida</b><small>Escolha uma das ' + references.length + ' medidas</small></span></label>',
                 '<label><input type="radio" name="' + prefix + '-measure-mode" value="custom" data-field="measure-mode"><span><b>Medidas personalizadas</b><small>Informe as três dimensões</small></span></label>',
               '</div>',
               '<label class="select-field suggested-measure-field"><span>Referência sugerida</span><select data-field="reference">' + referenceOptions + '</select></label>',

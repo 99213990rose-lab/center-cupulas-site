@@ -16,6 +16,10 @@
  const cash=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
  const params=new URLSearchParams(window.location.search);
  const shopInput=document.querySelector('[data-shop-search]');
+ const referencePanel=document.querySelector('[data-store-refs]');
+ const referenceList=referencePanel?.querySelector('[data-ref-list]');
+ const moreReferences=referencePanel?.querySelector('[data-more-refs]');
+ const references=window.CenterCupulasReferences||[];
  const filters=document.querySelector('[data-store-filters]');
  const formatField=document.querySelector('[data-store-format]');
  const colorField=document.querySelector('[data-store-color]');
@@ -24,7 +28,7 @@
  const initialQuery=(params.get('q')||'').trim().slice(0,90);
  if(shopInput)shopInput.value=initialQuery;
  if(filters&&formatField&&colorField){
-   formatField.value=products.find(p=>p.format===params.get('formato'))?.format||'';
+   formatField.value=products.concat(references).find(p=>p.format===params.get('formato'))?.format||'';
    colorField.value=products.find(p=>p.color===params.get('cor'))?.color||'';
    filters.hidden=false;
  }
@@ -41,7 +45,7 @@
    const aliases={cupulas:'cupula',abajures:'abajur',luminarias:'luminaria',conicas:'conica',
      conico:'conica',cilindricas:'cilindrica',cilindro:'cilindrica',cilindrico:'cilindrica',
      quadradas:'quadrada',quadrado:'quadrada',piramidais:'piramidal',brancas:'branca',
-     pretas:'preta',beges:'bege',redonda:'redonda'};
+     pretas:'preta',beges:'bege',redondas:'redonda',retangulares:'retangular',octogonais:'octogonal'};
    const terms=tokens.filter(t=>!ignore.has(t)).map(t=>Object.hasOwn(aliases,t)?aliases[t]:t);
    const numbers=terms.filter(t=>/^\d/.test(t));
    if(numbers.length===3&&numbers.every(t=>!t.includes('x'))){
@@ -50,11 +54,11 @@
    return terms;
  }
  function matches(p,terms){
-   const words=normalize([p.name,p.label,p.material,p.color,p.format==='piramidal-quadrada'?'':'redonda',
+   const words=normalize([p.name,p.label,p.material,p.color,['drum','conica'].includes(p.format)?'redonda':'',
      'cupula abajur luminaria'].join(' ')).replace(/off[\s-]*white/g,'offwhite').split(/[^a-z]+/);
    const dims=[p.top,p.bottom,p.height];
    return terms.every(term=>{
-     if(/^ref\d+$/.test(term))return p.ref===term.slice(3);
+     if(/^ref\d+$/.test(term))return p.ref===term.slice(3).padStart(2,'0');
      if(/^\d/.test(term)){
        const size=term.split('x').map(Number);
        if(size.length===1)return dims.includes(size[0])||p.ref===term;
@@ -64,8 +68,53 @@
    });
  }
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const matchFormat=(p,format)=>!format||format===p.format||
+   (format==='piramidal-quadrada'&&p.format==='cubo');
+ function showReferences(terms,format,color,selected){
+   if(!referencePanel||!referenceList)return 0;
+   referencePanel.hidden=true;
+   referenceList.replaceChildren();
+   if(color||(!terms.length&&!format))return 0;
+   const extras=references.filter(ref=>!selected.some(p=>p.ref===ref.ref)
+     &&matchFormat(ref,format)&&matches(ref,terms));
+   if(!extras.length)return 0;
+   const append=items=>{
+     for(const ref of items){
+       const link=document.createElement('a');
+       link.href='modelos.html?ref='+encodeURIComponent(ref.ref);
+       const title=document.createElement('span');
+       title.textContent=ref.label+' · Ref. '+ref.ref;
+       const size=document.createElement('strong');
+       size.textContent=[ref.top,ref.bottom,ref.height].join(' × ')+' cm';
+       link.append(title,size);
+       referenceList.append(link);
+     }
+   };
+   append(extras.slice(0,6));
+   moreReferences.hidden=extras.length<=6;
+   moreReferences.onclick=()=>{
+     const first=referenceList.childElementCount;
+     append(extras.slice(first));
+     moreReferences.hidden=true;
+     referenceList.children[first]?.focus();
+   };
+   referencePanel.hidden=false;
+   return extras.length;
+ }
  const custom=p=>'modelos.html?'+new URLSearchParams({formato:p.format,cor:p.color,
    superior:p.top,base:p.bottom,altura:p.height})+'#monte';
+ function customSearch(terms,format,color){
+   const size=terms.find(term=>/^\d+x\d+x\d+$/.test(term))?.split('x').map(Number);
+   const shape=format||(['conica','drum','piramidal-quadrada','piramidal-retangular','oval'].find(key=>
+     terms.includes(({drum:'cilindrica','piramidal-quadrada':'quadrada','piramidal-retangular':'retangular'})[key]||key)));
+   if(!shape||!['conica','drum','piramidal-quadrada','piramidal-retangular','oval'].includes(shape))return 'modelos.html#monte';
+   const args=new URLSearchParams({formato:shape});
+   if(color)args.set('cor',color);
+   if(size&&size.every(n=>n>=1&&n<=150)){
+     args.set('superior',size[0]);args.set('base',size[1]);args.set('altura',size[2]);
+   }
+   return 'modelos.html?'+args+'#monte';
+ }
  function createCard(p) {
   const el=document.createElement('article');
   el.className='store-card'; el.id=p.id;
@@ -145,14 +194,20 @@
     const format=formatField?.value||'',color=colorField?.value||'';
     const terms=parseQuery(q);
     const selected=host.dataset.limit?products.slice(0,limit):products.filter(p=>
-      (!format||format===p.format)&&(!color||color===p.color)&&matches(p,terms));
+      matchFormat(p,format)&&(!color||color===p.color)&&matches(p,terms));
+    const others=showReferences(terms,format,color,selected);
     if(reset)reset.hidden=!(q||format||color);
-    if(resultText)resultText.textContent=selected.length+
-      (selected.length===1?' modelo':' modelos')+(q?' para “'+q+'”':'');
+    if(resultText){
+      const summary=[];
+      if(selected.length||!others)summary.push(selected.length+(selected.length===1?' modelo':' modelos'));
+      if(others)summary.push(others+(others===1?' referência':' referências'));
+      resultText.textContent=summary.join(' e ')+(q?' para “'+q+'”':'');
+    }
     pending=[];
+    if(others&&!selected.length){host.replaceChildren();return}
     if(!selected.length){
       host.innerHTML='<div class="store-empty"><p>Nenhum modelo encontrado com essa combinação.</p>'+
-        '<a href="loja.html">Ver todos os modelos</a><a href="modelos.html#monte">Montar sob medida</a></div>';
+        '<a href="loja.html">Ver todos os modelos</a><a href="'+escape(customSearch(terms,format,color))+'">Montar sob medida</a></div>';
       return;
     }
     host.replaceChildren(...selected.map(p=>{
