@@ -14,6 +14,7 @@
 <script id="product-config" type="application/json">{"id":"drum-45-45-30","slug":"cupula-cilindrica-preta-45x45x30.html","ref":"39","name":"Cúpula cilíndrica preta","format":"drum","label":"Drum / Cilíndrica","top":45,"bottom":45,"height":30,"material":"Algodão","color":"Preto","image":"drum-tricoline-preto.webp"}</script>
 <script defer src="privacy-consent.js"></script><script defer src="script.js"></script>
 <script defer src="cart.js"></script><script defer src="produto.js"></script>
+<link rel="stylesheet" href="store-navigation.css">
 </head><body class="product-detail-page">
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 <header class="site-header" data-header><div class="container header__inner">
@@ -26,7 +27,8 @@
         <a href="reformas.html">Reforma</a>
         <a href="cupulas-atacado.html">Atacado</a>
       </nav>
-<a class="button button--sm button--gold header__cta" href="carrinho.html">Meu carrinho <span data-cart-count hidden>0</span></a>
+<a class="account-header-link" href="meus-pedidos.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg><span class="store-nav-text">Minha conta</span></a>
+<a class="store-cart-link" href="carrinho.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg><span class="store-nav-text">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span></a>
 </div></header>
 <main id="conteudo"><div class="container pdp">
 <nav class="breadcrumb pdp-breadcrumb" aria-label="Navegação estrutural"><a href="index.html">Início</a><span aria-hidden="true">›</span><a href="loja.html">Loja</a><span aria-hidden="true">›</span><span aria-current="page">Cúpula cilíndrica preta</span></nav>
@@ -37,19 +39,28 @@
  <p class="pdp-overline">REF. 39 · Fabricação sob encomenda</p>
  <h1>Cúpula cilíndrica preta</h1>
  <p class="pdp-subheading">Drum / Cilíndrica · Algodão Preto</p>
- <div class="pdp-measures"><div><span>Superior</span><strong>45 cm</strong></div><div><span>Base</span><strong>45 cm</strong></div><div><span>Altura</span><strong>30 cm</strong></div></div>
+ <div class="pdp-measures"><div><span>Topo</span><strong>45 cm</strong></div><div><span>Base</span><strong>45 cm</strong></div><div><span>Altura</span><strong>30 cm</strong></div></div>
+ <a class="pdp-guide" href="guia-de-medidas.html">Como conferir as medidas</a>
  <div class="pdp-colors"><p><strong>Cores em algodão</strong> <span>· Preto</span></p><div class="pdp-swatches"><a class="pdp-swatch" href="modelos.html?formato=drum&amp;cor=Bege&amp;superior=45&amp;base=45&amp;altura=30#monte" aria-label="Personalizar em Bege"><i style="--swatch:#cbb797"></i><small>Bege</small></a><a class="pdp-swatch" href="modelos.html?formato=drum&amp;cor=Marrom&amp;superior=45&amp;base=45&amp;altura=30#monte" aria-label="Personalizar em Marrom"><i style="--swatch:#67422e"></i><small>Marrom</small></a><a class="pdp-swatch" href="modelos.html?formato=drum&amp;cor=Branco&amp;superior=45&amp;base=45&amp;altura=30#monte" aria-label="Personalizar em Branco"><i style="--swatch:#f8f6f0"></i><small>Branco</small></a><span class="pdp-swatch is-current" aria-label="Preto, cor atual" aria-current="true"><i style="--swatch:#292827"></i><small>Preto</small></span><a class="pdp-swatch" href="modelos.html?formato=drum&amp;cor=Off%20White&amp;superior=45&amp;base=45&amp;altura=30#monte" aria-label="Personalizar em Off White"><i style="--swatch:#ece6d8"></i><small>Off White</small></a></div></div>
  <div class="pdp-payment">
  <span class="pdp-payment__label">Preço atualizado</span>
  <p class="pdp-payment__amount" data-pdp-price role="status" aria-live="polite">Consultando preço…</p>
- <p class="pdp-payment__status" data-pdp-status>Valor para a quantidade selecionada.</p>
- <label class="pdp-qty"><span>Quantidade</span><input data-pdp-qty type="number" inputmode="numeric" min="1" max="500" value="1"></label>
+ <p class="pdp-payment__status" id="pdp-status" data-pdp-status>Valor para a quantidade selecionada.</p>
+ <div class="pdp-qty">
+   <label for="pdp-quantity">Quantidade</label>
+   <div class="pdp-stepper">
+    <button type="button" data-pdp-minus aria-label="Diminuir quantidade" aria-controls="pdp-quantity" disabled>−</button>
+    <input id="pdp-quantity" data-pdp-qty type="number" inputmode="numeric" min="1" max="500" step="1" value="1" aria-describedby="pdp-status" required>
+    <button type="button" data-pdp-plus aria-label="Aumentar quantidade" aria-controls="pdp-quantity">+</button>
+   </div>
+ </div>
+ <button type="button" class="pdp-retry" data-pdp-retry hidden>Consultar preço novamente</button>
  <button type="button" class="button button--dark pdp-buy" data-pdp-buy disabled>Consultando preço…</button>
  <a class="pdp-secondary" href="modelos.html?formato=drum&amp;cor=Preto&amp;superior=45&amp;base=45&amp;altura=30#monte">Personalizar medidas ou tecido ↗</a>
  </div>
  <section class="pdp-freight" aria-label="Simulação de frete">
-  <form data-pdp-freight><label for="pdp-cep"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 10h4l3 4v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg> Calcule o frete</label><div class="pdp-freight__fields"><input id="pdp-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><button type="submit" class="button button--dark">Calcular</button></div></form>
-  <div data-pdp-freight-result role="status" aria-live="polite"></div>
+  <form data-pdp-freight><label for="pdp-cep"><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 10h4l3 4v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg> Calcule o frete</label><div class="pdp-freight__fields"><input id="pdp-cep" name="cep" type="text" aria-describedby="pdp-shipping-result" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><button type="submit" class="button button--dark">Calcular</button></div></form>
+  <div id="pdp-shipping-result" data-pdp-freight-result role="status" aria-live="polite"></div>
  </section>
  <div class="pdp-benefits">
   <div><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><strong>Fabricação sob encomenda</strong><small>Prazo confirmado pela equipe</small></span></div>

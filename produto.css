@@ -37,3 +37,39 @@
 .pdp-details{border-top:1px solid #e4dbd0}.pdp-details details{border-bottom:1px solid #e4dbd0;padding:13px 0}.pdp-details summary{cursor:pointer;font-size:.86rem;font-weight:700;list-style:none;display:flex;gap:8px;align-items:center}.pdp-details summary::-webkit-details-marker{display:none}.pdp-details summary:after{content:'+';margin-left:auto;font-size:1.1rem;color:#815b39}.pdp-details details[open] summary:after{content:'−'}.pdp-details p{margin:9px 0 0;font-size:.8rem;line-height:1.6;color:#65584d}
 @media(max-width:680px){.pdp-benefits{gap:14px 10px}.pdp-payment{padding:18px 0}.pdp-freight{padding:12px}.pdp-swatch{min-width:45px}}
 @media(max-width:350px){.pdp-benefits{grid-template-columns:1fr}}
+
+.pdp-guide {
+  display:inline-block;padding-block:10px;color:#62412b;font-size:.84rem;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.pdp-guide + .pdp-colors {margin-top:4px}
+.pdp-payment .pdp-qty {display:flex;flex-direction:row;align-items:center;gap:16px;margin:16px 0}
+.pdp-qty label {font-size:.9rem}
+.pdp-stepper {
+  display:inline-flex;align-items:center;border:1px solid #baab9b;
+  background:#fff;border-radius:10px;
+}
+.pdp-stepper button,.pdp-stepper input {
+  width:46px;height:46px;padding:0;border:0;border-radius:9px;
+  background:none;color:#3b3029;font-size:1.25rem;font-weight:600;text-align:center;
+}
+.pdp-stepper input {
+  width:58px;font-size:1rem;appearance:textfield;border-radius:0;
+  border-inline:1px solid #e3dcd6;
+}
+.pdp-stepper input::-webkit-outer-spin-button,.pdp-stepper input::-webkit-inner-spin-button {
+  -webkit-appearance:none;margin:0;
+}
+.pdp-stepper button:disabled {color:#92877c;cursor:default}
+.pdp-stepper button:enabled:hover,.pdp-stepper button:enabled:active {background:#f5efe8}
+.pdp-stepper input[aria-invalid=true] {box-shadow:inset 0 0 0 2px #ab3b2c}
+.pdp-stepper :focus-visible,.pdp-guide:focus-visible,.pdp-retry:focus-visible {outline:2px solid #875329;outline-offset:2px}
+.pdp-retry {width:100%;padding:12px;background:#fff;border:1px solid #806047;border-radius:7px;color:#573619;font-weight:700;margin-bottom:12px}
+.pdp-freight__fields input {font-size:1rem}
+.pdp-freight__fields button {min-height:46px}
+.pdp-swatch {min-height:44px}
+@media(max-width:365px){
+  .pdp-payment .pdp-qty {gap:10px}
+  .pdp-freight__fields {flex-wrap:wrap}
+  .pdp-freight__fields button {width:100%}
+}

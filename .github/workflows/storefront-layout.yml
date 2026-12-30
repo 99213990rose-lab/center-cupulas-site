@@ -1,0 +1,34 @@
+name: Storefront layout
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'loja.*'
+      - 'cupula-*.html'
+      - 'cupulas-*.html'
+      - 'guia-de-medidas.html'
+      - 'como-comprar.html'
+      - 'tecidos-e-acabamentos.html'
+      - 'produto.*'
+      - 'cart.js'
+      - 'promo-kit.js'
+      - 'carrinho.*'
+      - '*.css'
+      - 'catalogo.js'
+      - 'modelos.html'
+      - '.github/tests/storefront-*'
+      - '.github/workflows/storefront-layout.yml'
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify saved carts and quantity limits
+        run: node --test .github/tests/storefront-cart.test.mjs
+      - name: Check responsive pages with isolated quotes
+        run: python3 .github/tests/storefront-layout.py

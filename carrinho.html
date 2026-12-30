@@ -15,6 +15,8 @@
   
 <link rel="stylesheet" href="promo-2026.css">
 <script defer src="promo-2026.js"></script>
+<link rel="stylesheet" href="store-navigation.css">
+<link rel="stylesheet" href="cart-controls.css">
 </head>
 <body class="cart-page">
   <a class="skip-link" href="#pedido">Ir para o pedido</a>
@@ -39,8 +41,8 @@
         <a href="reformas.html">Reforma</a>
         <a href="cupulas-atacado.html">Atacado</a>
       </nav>
-      <a class="account-header-link" href="meus-pedidos.html">Meus pedidos</a>
-      <a class="button button--sm button--gold header__cta cart-header-link" href="carrinho.html">Pedido <span class="cart-count" data-cart-count hidden>0</span></a>
+      <a class="account-header-link" href="meus-pedidos.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg><span class="store-nav-text">Meus pedidos</span></a>
+      <a class="store-cart-link" href="carrinho.html" aria-current="page"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg><span class="store-nav-text">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span></a>
     </div>
   </header>
 
@@ -60,6 +62,10 @@
     <section class="cart-section">
       <div class="container cart-layout">
         <div class="cart-column">
+          <div class="cart-notice" data-item-notice hidden>
+            <span role="status" aria-live="polite"></span>
+            <button type="button" hidden>Desfazer remoção</button>
+          </div>
           <div class="cart-empty" data-cart-empty hidden>
             <h2>Seu pedido está vazio</h2>
             <p>Escolha uma cúpula para continuar.</p>
@@ -67,7 +73,10 @@
             <a class="cart-add-more" href="modelos.html#monte">Montar minha cúpula</a>
           </div>
           <div data-cart-items></div>
-          <a class="cart-add-more" href="modelos.html#monte">+ Adicionar outra cúpula</a>
+          <div class="cart-continue" data-continue-shopping hidden>
+            <a href="loja.html">Continuar comprando</a>
+            <a href="modelos.html#monte">Adicionar sob medida</a>
+          </div>
         </div>
 
         <aside class="checkout-column" aria-label="Resumo do pedido">
@@ -78,12 +87,13 @@
               <div data-cart-discount-row hidden><dt>Desconto</dt><dd data-cart-discount>—</dd></div>
               <div><dt>Total dos produtos</dt><dd data-cart-total>Calculando…</dd></div>
               <div data-cart-freight-row><dt>Entrega</dt><dd data-cart-freight>A calcular</dd></div>
-              <div class="cart-totals__total"><dt data-cart-grand-label>Total (frete a calcular)</dt><dd data-cart-grand-total>Calculando…</dd></div>
+              <div class="cart-totals__total"><dt data-cart-grand-label>Total (frete a calcular)</dt><dd data-cart-grand-total aria-live="polite" aria-atomic="true">Calculando…</dd></div>
             </dl>
             <p class="cart-progress" data-cart-progress></p>
             <div class="packaging-preview" data-packaging-summary hidden><div data-packaging-body></div></div>
             <p class="cart-freight-note" data-cart-freight-note>Digite o CEP para consultar a entrega.</p>
           </section>
+          <button class="button button--dark cart-retry" type="button" data-retry-preview hidden>Atualizar preços</button>
           <div class="checkout-assurance" data-cart-assurance aria-label="Informações de compra" hidden>
             <p>Pagamento seguro pelo Mercado Pago.</p>
             <nav aria-label="Saiba mais sobre sua compra"><a href="como-comprar.html">Como comprar</a><a href="entregas-e-trocas.html">Entregas e trocas</a><a href="privacidade.html">Seus dados</a></nav>
@@ -99,11 +109,13 @@
                 <legend><span class="checkout-step__number">1</span> Calcule sua entrega</legend>
                 <p class="checkout-step__helper">Informe o CEP para consultar as opções de transporte antes de preencher seus dados.</p>
                 <div class="checkout-cep-group">
-                  <label><span>CEP *</span><input name="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><small class="field-inline-status" data-cep-status aria-live="polite"></small></label>
+                  <label><span>CEP *</span><input name="cep" inputmode="numeric" aria-describedby="cart-cep-help" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><small class="field-inline-status" data-cep-status id="cart-cep-help" aria-live="polite"></small></label>
+                  <button type="button" class="cart-recheck" data-retry-address hidden>Consultar CEP novamente</button>
                 </div>
                 <div class="shipping-quote-box" data-shipping-box hidden>
                   <div class="shipping-quote-box__head"><span>Opções de frete</span><small data-shipping-provider>cotação automática</small></div>
-                  <div class="shipping-options" data-shipping-options></div>
+                  <div class="shipping-options" data-shipping-options aria-live="polite"></div>
+                  <button type="button" class="cart-recheck" data-retry-delivery hidden>Consultar frete novamente</button>
                 </div>
               </fieldset>
 
@@ -111,7 +123,7 @@
                 <legend><span class="checkout-step__number">2</span> Seus dados</legend>
                 <div class="checkout-form__row checkout-form__row--contact">
                   <label><span>Nome *</span><input name="name" autocomplete="name" maxlength="120" required></label>
-                  <label><span>WhatsApp *</span><input name="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(19) 99999-9999" required></label>
+                  <label><span>WhatsApp *</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(19) 99999-9999" required></label>
                 </div>
                 <label><span>E-mail (opcional)</span><input name="email" type="email" autocomplete="email" maxlength="180"><small>Para acompanhar em <a href="meus-pedidos.html">Meus pedidos</a>. Sem cadastro obrigatório.</small></label>
               </fieldset>
@@ -120,8 +132,8 @@
                 <legend><span class="checkout-step__number">3</span> Endereço de entrega</legend>
                 <label><span>Rua / Avenida *</span><input name="street" autocomplete="address-line1" maxlength="160" required></label>
                 <div class="checkout-form__row checkout-form__row--address">
-                  <label><span>Número *</span><input name="number" autocomplete="address-line2" maxlength="30" required></label>
-                  <label><span>Complemento</span><input name="complement" maxlength="120" placeholder="Apto, bloco..."></label>
+                  <label><span>Número *</span><input name="number" autocomplete="off" maxlength="30" required></label>
+                  <label><span>Complemento</span><input name="complement" autocomplete="address-line2" maxlength="120" placeholder="Apto, bloco..."></label>
                 </div>
                 <label><span>Bairro *</span><input name="neighborhood" maxlength="100" required></label>
                 <div class="checkout-form__row">

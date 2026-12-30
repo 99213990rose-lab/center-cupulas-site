@@ -165,3 +165,16 @@
   .home-kit-art__photos img { width: 66px; height: 66px; }
   .home-kit-art__photos img + img { margin-left: -28px; }
 }
+
+.home-kit-options__form,.home-kit-options__fields,.home-kit-options__cotton {grid-template-columns:minmax(0,1fr)}
+.home-kit-options__fields select {min-width:0;font-size:1rem}
+.home-kit-options__head .home-kit-options__close {width:44px;height:44px}
+.home-kit-options [data-kit-error] {color:#8b3226;line-height:1.45;margin:0}
+.home-kit-options :is(button,select):focus-visible {outline:2px solid #845325;outline-offset:3px}
+@media(max-width:480px){
+ .home-kit-options__form {gap:14px;padding:16px}
+ .home-kit-options__total {flex-wrap:wrap;gap:6px}
+ .home-kit-options__submit {padding:10px 12px;white-space:normal;line-height:1.35}
+ .home-kit-art__offer {justify-content:center}
+ .home-kit-art__checkout .home-kit-art__button {min-height:46px}
+}

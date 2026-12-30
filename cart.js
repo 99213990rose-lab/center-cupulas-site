@@ -3,6 +3,12 @@
 
   const KEY = 'centerCupulasCartV1';
 
+  const errorMessage = (error) => {
+    if (error?.message === 'cart_lines') return 'O carrinho já tem 20 modelos. Finalize ou remova um item antes de adicionar outro.';
+    if (error?.message === 'cart_quantity') return 'O limite é de 500 cúpulas por modelo. Confira a quantidade no carrinho.';
+    return 'Não foi possível salvar o carrinho. Confira se o navegador permite armazenar os dados deste site.';
+  };
+
   const safeParse = (value) => {
     try {
       const parsed = JSON.parse(value || '[]');
@@ -19,7 +25,8 @@
     Number(item.top)===12 && Number(item.bottom)===20 && Number(item.height)===20;
 
   const read = () => {
-    const current = safeParse(localStorage.getItem(KEY));
+    let current;
+    try { current = safeParse(localStorage.getItem(KEY)); } catch { return []; }
     let needsMigration = false;
     const normalized = current.map(item => {
       if (!isLegacyPromotion(item)) return item;
@@ -27,7 +34,9 @@
       const units = Math.min(500,Math.max(2,Math.ceil(Number(item.quantity||2)/2)*2));
       return {...item,kind:'promo_kit',quantity:units,quote_snapshot:null};
     });
-    if (needsMigration) localStorage.setItem(KEY,JSON.stringify(normalized));
+    if (needsMigration) {
+      try { localStorage.setItem(KEY,JSON.stringify(normalized)); } catch { /* Still display the saved items. */ }
+    }
     return normalized;
   };
 
@@ -76,8 +85,12 @@
       String(x.observations || '') === normalized.observations
     );
 
+    // Refuse a partial addition instead of silently dropping the new line or part of its quantity.
+    if (!same && items.length >= 20) throw Error('cart_lines');
+    if (Number(item.quantity)>500 || normalized.quantity + Number(same?.quantity || 0) > 500) throw Error('cart_quantity');
     if (same) {
       same.quantity = Math.min(500, Math.max(1, Number(same.quantity || 1) + normalized.quantity));
+      same.quote_snapshot = null;
       if (normalized.preview_image) same.preview_image = normalized.preview_image;
     } else items.push(normalized);
 
@@ -118,12 +131,20 @@
     });
   };
 
-  window.CenterCupulasCart = { read, write, add, remove, setQuantity, clear, count, updateBadges };
+  window.CenterCupulasCart = { read, write, add, remove, setQuantity, clear, count, updateBadges, errorMessage };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => updateBadges());
   else updateBadges();
 
+  const refreshSavedCart = () => {
+    const items = read();
+    updateBadges(items);
+    window.dispatchEvent(new CustomEvent('center-cart-restored', { detail: items }));
+  };
   window.addEventListener('storage', (event) => {
-    if (event.key === KEY) updateBadges();
+    if (event.key === KEY || event.key === null) refreshSavedCart();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) refreshSavedCart();
   });
 })();

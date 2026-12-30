@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Início","item":"https://www.centercupulas.com.br/"},{"@type":"ListItem","position":2,"name":"Guia de medidas","item":"https://www.centercupulas.com.br/guia-de-medidas.html"}]}</script>
   <script defer src="privacy-consent.js"></script><script defer src="script.js"></script>
+<link rel="stylesheet" href="store-navigation.css">
+<script defer src="cart.js"></script>
+<link rel="stylesheet" href="measure-search.css">
 </head>
 <body class="measure-page">
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -31,7 +34,8 @@
         <a href="reformas.html">Reforma</a>
         <a href="cupulas-atacado.html">Atacado</a>
       </nav>
-    <a class="button button--sm button--gold header__cta" href="modelos.html#monte">Monte sua cúpula</a>
+    <a class="account-header-link" href="meus-pedidos.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg><span class="store-nav-text">Minha conta</span></a>
+<a class="store-cart-link" href="carrinho.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg><span class="store-nav-text">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span></a>
   </div></header>
   <main id="conteudo">
     <section class="measure-hero">
@@ -40,7 +44,7 @@
         <p class="category-kicker">Orientações de fabricação</p>
         <h1>Medidas certas, encomenda mais tranquila.</h1>
         <p>O configurador pede três dimensões da cúpula: <strong>superior × inferior × altura</strong>, sempre em centímetros. Veja como identificar cada medida antes de enviar sua solicitação.</p>
-        <a href="modelos.html#monte" class="button button--gold">Abrir configurador ↗</a>
+        <a href="#buscar-medidas" class="button button--gold">Buscar pelas medidas ↓</a>
       </div>
     </section>
     <section class="measure-content section" aria-labelledby="measure-title">
@@ -66,6 +70,31 @@
           <div><strong>40 <small>cm</small></strong><span>Inferior</span></div><span aria-hidden="true">×</span>
           <div><strong>30 <small>cm</small></strong><span>Altura</span></div>
         </div>
+      </div>
+    </section>
+    <section class="measure-finder" id="buscar-medidas" aria-labelledby="measure-finder-title">
+      <div class="container measure-finder__inner">
+        <div>
+          <h2 id="measure-finder-title">Encontre sua medida</h2>
+          <p>Informe as três medidas em centímetros para comparar com os modelos da loja e do catálogo.</p>
+          <a href="modelos.html#monte">Prefiro montar sob medida</a>
+        </div>
+        <form action="loja.html#produtos" method="get" aria-labelledby="measure-finder-title">
+          <label class="measure-finder__shape">Formato
+            <select name="formato">
+              <option value="">Todos os formatos</option>
+              <option value="conica">Cônica</option>
+              <option value="drum">Cilíndrica</option>
+              <option value="piramidal-quadrada">Quadrada</option>
+              <option value="piramidal-retangular">Retangular</option>
+              <option value="octogonal">Octogonal</option>
+            </select>
+          </label>
+          <label>Topo (cm)<input type="number" min="1" step="any" inputmode="decimal" name="topo" required placeholder="20"></label>
+          <label>Base (cm)<input type="number" min="1" step="any" inputmode="decimal" name="base" required placeholder="40"></label>
+          <label>Altura (cm)<input type="number" min="1" step="any" inputmode="decimal" name="altura" required placeholder="30"></label>
+          <button type="submit" class="button button--dark">Buscar modelos</button>
+        </form>
       </div>
     </section>
     <section class="measure-notes section" aria-labelledby="measure-notes-title">

@@ -112,6 +112,7 @@
   
 <link rel="stylesheet" href="promo-2026.css">
 <link rel="stylesheet" href="storefront-cards.css">
+<link rel="stylesheet" href="store-navigation.css">
 </head>
 <body class="home2-page">
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -142,11 +143,8 @@
         <a href="reformas.html">Reforma</a>
         <a href="cupulas-atacado.html">Atacado</a>
       </nav>
-      <a class="account-header-link" href="meus-pedidos.html" aria-label="Minha conta e meus pedidos">Minha conta</a>
-      <a class="home2-cart" href="carrinho.html" aria-label="Abrir meu carrinho">
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg>
-        <span class="home2-cart__label">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span>
-      </a>
+      <a class="account-header-link" href="meus-pedidos.html" aria-label="Minha conta e meus pedidos"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg><span class="store-nav-text">Minha conta</span></a>
+      <a class="store-cart-link" href="carrinho.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg><span class="store-nav-text">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span></a>
     </div>
   </header>
 
@@ -164,7 +162,7 @@
       <img class="home-kit-art__price-art" src="assets/promo/arte-2-por-9990.svg" alt="2 POR R$ 99,90" width="465" height="178" fetchpriority="high" decoding="async">
     </div>
     <div class="home-kit-art__checkout">
-      <button type="button" class="home-kit-art__button" data-kit-buy>
+      <button type="button" class="home-kit-art__button" data-kit-buy aria-haspopup="dialog" aria-controls="kit-options">
         Aproveitar agora
       </button>
     </div>
@@ -172,7 +170,7 @@
 </section>
 
 
-<dialog class="home-kit-options" data-kit-dialog aria-labelledby="home-kit-options-title" aria-describedby="home-kit-options-intro">
+<dialog class="home-kit-options" id="kit-options" data-kit-dialog aria-labelledby="home-kit-options-title" aria-describedby="home-kit-options-intro">
   <form class="home-kit-options__form" data-kit-form>
     <div class="home-kit-options__head">
       <div>
@@ -202,9 +200,10 @@
       <p class="home-kit-options__natural" data-kit-natural-note hidden>Linho e juta estão disponíveis apenas na cor natural.</p>
     </div>
     <div class="home-kit-options__total">
-      <div><small>VALOR DO KIT SELECIONADO</small><strong data-kit-selected-price>R$ 99,90</strong></div>
+      <div><small>VALOR DO KIT SELECIONADO</small><strong data-kit-selected-price aria-live="polite" aria-atomic="true">R$ 99,90</strong></div>
       <span>2 cúpulas por kit</span>
     </div>
+    <p role="alert" data-kit-error hidden></p>
     <button class="home-kit-options__submit" type="submit">Continuar para frete e pagamento</button>
   </form>
 </dialog>
@@ -215,11 +214,11 @@
       <div class="container home2-hero__layout">
         <div class="home2-hero__copy">
           <h1 id="home2-hero-title">Escolha ou monte a cúpula do seu abajur, do seu jeito.</h1>
-          <p class="home2-hero__lead">Escolha um modelo ou personalize.</p>
+          <p class="home2-hero__lead">Compare medidas ou personalize o formato, o tecido e a cor.</p>
           <form class="minimal-search" action="loja.html" method="get" role="search" aria-label="Buscar cúpulas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
             <label class="sr-only" for="home-search">Buscar cúpula, cor ou medida</label>
-            <input id="home-search" name="q" type="search" maxlength="90" placeholder="Buscar cúpula, cor ou medida" autocomplete="off">
+            <input id="home-search" name="q" type="search" maxlength="90" placeholder="Ex. bege ou 20 × 35 × 25" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
           <div class="home2-hero__actions">

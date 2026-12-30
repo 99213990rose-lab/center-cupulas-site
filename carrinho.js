@@ -55,6 +55,10 @@
   let isSubmitting = false;
   let cepLookupSeq = 0;
   let lastKnownCep = '';
+  let addressRequest = null;
+  let shippingRequest = null;
+  const retryAddress = document.querySelector('[data-retry-address]');
+  const retryDelivery = document.querySelector('[data-retry-delivery]');
   let autoFilledAddress = {};
 
   const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
@@ -98,16 +102,46 @@
     statusBox.hidden = false;
   };
 
+  const shoppingLinks = document.querySelector('[data-continue-shopping]');
+  const itemNotice = document.querySelector('[data-item-notice]');
+  const noticeText = itemNotice?.querySelector('span');
+  const undo = itemNotice?.querySelector('button');
+  const retryPreview = document.querySelector('[data-retry-preview]');
+  let previousRemoval = null;
+  const notifyCart = (message, removal = null) => {
+    previousRemoval = removal;
+    if (!itemNotice || !noticeText || !undo) return;
+    noticeText.textContent = message;
+    undo.hidden = !removal;
+    itemNotice.hidden = !message;
+  };
+  undo?.addEventListener('click', () => {
+    const snapshot = previousRemoval;
+    if (!snapshot || isSubmitting) return;
+    if (JSON.stringify(cart.read()) !== snapshot.remaining) {
+      notifyCart('O carrinho mudou. Confira os itens antes de continuar.');
+      return;
+    }
+    try { cart.write(snapshot.original); }
+    catch (error) { notifyCart(cart.errorMessage(error)); return; }
+    itemsHost.querySelectorAll('[data-cart-qty]')[snapshot.index]?.focus();
+    notifyCart('Item restaurado.');
+  });
+
+  let renderedItems = '';
   const renderItems = () => {
     const items = cart.read();
+    renderedItems = JSON.stringify(items);
     const empty = items.length === 0;
     if (emptyState) emptyState.hidden = !empty;
     if (summary) summary.hidden = empty;
+    if (shoppingLinks) shoppingLinks.hidden = empty;
+    if (retryPreview) retryPreview.hidden = true;
     if (assurance) assurance.hidden = empty;
     if (checkoutForm) checkoutForm.closest('.checkout-card').hidden = empty;
     if (!itemsHost) return;
 
-    itemsHost.innerHTML = items.map((item) => {
+    itemsHost.innerHTML = items.map((item, index) => {
       const snapshot = item.quote_snapshot;
       const isKit = item.kind === 'promo_kit';
       const kitCount = Math.max(1,Math.floor(Number(item.quantity||2)/2));
@@ -128,22 +162,63 @@
           '</div>' +
         '</div>' +
         '<div class="cart-item__controls">' +
-          '<label>' + (isKit ? 'Quantidade de kits' : 'Quantidade') +
-          '<input type="number" min="1" max="' + (isKit ? '250' : '500') +
-          '" step="1" value="' + (isKit ? kitCount : Number(item.quantity || 1)) + '" data-cart-qty></label>' +
+          '<label for="cart-qty-' + index + '">' + (isKit ? 'Quantidade de kits' : 'Quantidade') + '</label>' +
+          '<div class="cart-stepper">' +
+            '<button type="button" data-decrease aria-label="Diminuir quantidade do item ' + (index+1) + '"' +
+            ((isKit ? kitCount : item.quantity) <= 1 ? ' disabled' : '') + '>−</button>' +
+            '<input id="cart-qty-' + index + '" type="number" inputmode="numeric" min="1" max="' + (isKit ? '250' : '500') +
+            '" step="1" value="' + (isKit ? kitCount : Number(item.quantity || 1)) + '" data-cart-qty>' +
+            '<button type="button" data-increase aria-label="Aumentar quantidade do item ' + (index+1) + '"' +
+            (Number(item.quantity) >= 500 ? ' disabled' : '') + '>+</button>' +
+          '</div>' +
           '<strong data-cart-line>' + rough + '</strong>' +
-          '<button type="button" class="cart-remove" data-cart-remove>Remover</button>' +
+          '<button type="button" class="cart-remove" data-cart-remove aria-label="Remover item ' + (index+1) + '">Remover</button>' +
         '</div>' +
       '</article>';
     }).join('');
 
     itemsHost.querySelectorAll('[data-cart-id]').forEach((row) => {
       const id = row.dataset.cartId;
-      row.querySelector('[data-cart-qty]')?.addEventListener('change', (event) => {
-        cart.setQuantity(id, event.target.value);
+      const input = row.querySelector('[data-cart-qty]');
+      const changeQuantity = (count, selector) => {
+        if (isSubmitting) { input.value = input.defaultValue; return; }
+        const max = Number(input.max);
+        if (!Number.isInteger(count) || count < 1 || count > max) {
+          input.value = input.defaultValue;
+          notifyCart('Use uma quantidade inteira de 1 a ' + max + '. Mantivemos a quantidade anterior.');
+          return;
+        }
+        if (count === Number(input.defaultValue)) return;
+        try { cart.setQuantity(id, count); }
+        catch (error) { input.value=input.defaultValue; notifyCart(cart.errorMessage(error)); return; }
+        if (!selector) return;
+        const updated = [...itemsHost.querySelectorAll('[data-cart-id]')].find(el=>el.dataset.cartId===id);
+        const next = updated?.querySelector(selector);
+        (next?.disabled ? updated.querySelector('[data-cart-qty]') : next)?.focus({preventScroll:true});
+      };
+      input.addEventListener('change', () => changeQuantity(Number(input.value)));
+      input.addEventListener('keydown', event => {
+        if(event.key==='Enter'){
+          event.preventDefault();
+          changeQuantity(Number(input.value),'[data-cart-qty]');
+        }
       });
+      for(const [selector,delta] of [['[data-decrease]',-1],['[data-increase]',1]]){
+        row.querySelector(selector).addEventListener('click',()=>changeQuantity(Number(input.value)+delta,selector));
+      }
       row.querySelector('[data-cart-remove]')?.addEventListener('click', () => {
-        cart.remove(id);
+        if (isSubmitting) return;
+        const original=cart.read();
+        const index=original.findIndex(item=>item.id===id);
+        if(index<0)return;
+        const item=original[index];
+        try { cart.remove(id); }
+        catch (error) { notifyCart(cart.errorMessage(error)); return; }
+        notifyCart((item.kind==='promo_kit'?'Kit removido':'Item removido')+' · '+
+          [item.top,item.bottom,item.height].join(' × ')+' cm', {
+            original,index,remaining:JSON.stringify(cart.read())
+          });
+        undo?.focus();
       });
     });
   };
@@ -187,6 +262,7 @@
     freightOptions = Array.isArray(data?.options) ? data.options : [];
     freightProviderConfigured = data?.status === 'ok' || data?.status === 'no_options';
 
+    if (retryDelivery) retryDelivery.hidden = data?.status === 'ok' && freightOptions.length > 0;
     if (data?.error === 'frenet_not_configured') {
       freightProviderConfigured = false;
       selectedShipping = null;
@@ -215,7 +291,7 @@
       shippingOptionsHost.innerHTML = validEstimate
         ? '<div class="shipping-note"><strong>Frete estimado: média ' + money(indicative.mean_price) + '.</strong> ' +
           'Faixa de ' + money(indicative.min_price) + ' a ' + money(indicative.max_price) +
-          ' em ' + indicative.count + ' opção' + (indicative.count === 1 ? '' : 'ões') + ' da Frenet.' +
+          ' em ' + indicative.count + (indicative.count === 1 ? ' opção' : ' opções') + ' da Frenet.' +
           '<p>Consulta para este CEP e a embalagem prevista. O valor final, o serviço e o prazo ' +
           'serão confirmados pela equipe antes de qualquer cobrança. Esta média não é uma tarifa garantida.</p></div>'
         : '<p class="shipping-note"><strong>Frete sob consulta.</strong> A Frenet retornou serviços, ' +
@@ -264,6 +340,8 @@
 
   const refreshFreight = async () => {
     const seq = ++freightRequestSeq;
+    shippingRequest?.abort();
+    if (retryDelivery) retryDelivery.hidden = true;
     if (pickupSelected) return;
     const cep = onlyDigits(cepInput?.value);
     if (!preview?.packaging?.packages?.length || cep.length !== 8) {
@@ -284,8 +362,12 @@
     updateGrandTotal();
     updateCheckoutAvailability();
 
+    const controller = new AbortController();
+    shippingRequest = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch('/api/frete', {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
@@ -309,8 +391,15 @@
     } catch {
       if (seq !== freightRequestSeq) return;
       renderFreightState({ status: 'no_options', provider: 'Frete', error: 'unavailable' });
+    } finally {
+      window.clearTimeout(timeout);
+      if (shippingRequest === controller) shippingRequest = null;
     }
   };
+
+  retryDelivery?.addEventListener('click', () => {
+    if (!isSubmitting && !pickupSelected && !shippingRequest) void refreshFreight();
+  });
 
   const choosePickup = () => {
     ++freightRequestSeq;
@@ -406,6 +495,7 @@
     updateGrandTotal();
     if (!items.length) {
       if (shippingBox) shippingBox.hidden = true;
+      if (statusBox && !receipt && !paymentReturn && !isSubmitting && retryPreview?.dataset.failed) statusBox.hidden = true;
       if (checkoutButton) checkoutButton.disabled = true;
       updateGrandTotal();
       return;
@@ -419,38 +509,64 @@
       updateCheckoutAvailability();
       return;
     }
+    if (retryPreview) retryPreview.hidden = true;
     if (totalEl) totalEl.textContent = 'Calculando…';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(ENDPOINT, {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
         body: JSON.stringify({ action: 'preview', items })
       });
+      if (response.status >= 500 || response.status === 429) throw Error('preview_unavailable');
       const data = await response.json();
       if (seq !== requestSeq) return;
       if (!response.ok || data.status !== 'ok') {
         previewLoading = false;
+        if (subtotalEl) subtotalEl.textContent = '—';
+        if (grandTotalEl) grandTotalEl.textContent = '—';
         setStatus('warning', '<strong>Este pedido precisa de revisão.</strong><p>Uma das configurações ainda não tem segurança suficiente para preço automático. Você pode falar com a equipe pelo WhatsApp.</p>');
         if (totalEl) totalEl.textContent = 'Sob consulta';
         return;
       }
-      if (statusBox && !new URLSearchParams(window.location.search).has('payment')) statusBox.hidden = true;
+      if (statusBox && !receipt && !paymentReturn) statusBox.hidden = true;
+      if (retryPreview) delete retryPreview.dataset.failed;
       renderPreview(data);
     } catch {
       if (seq !== requestSeq) return;
       previewLoading = false;
-      setStatus('warning', '<strong>Não foi possível atualizar o preço agora.</strong><p>Tente novamente em instantes ou continue pelo WhatsApp.</p>');
+      if (!receipt && !paymentReturn) {
+        setStatus('warning', '<strong>Não foi possível atualizar o preço agora.</strong><p>Confira a conexão e tente novamente.</p>');
+        if (retryPreview) { retryPreview.hidden = false; retryPreview.dataset.failed = '1'; }
+      }
+      if (subtotalEl) subtotalEl.textContent = '—';
+      if (grandTotalEl) grandTotalEl.textContent = '—';
       if (totalEl) totalEl.textContent = 'Indisponível';
+    } finally {
+      window.clearTimeout(timeout);
     }
   };
+
+  retryPreview?.addEventListener('click', () => {
+    if (!isSubmitting && !receipt && !previewLoading && cart.read().length) void refreshPreview();
+  });
 
   const schedulePreview = () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(refreshPreview, 180);
   };
 
-  window.addEventListener('center-cart-change', () => {
+  const cartUpdated = () => {
+    shippingRequest?.abort();
+    notifyCart('');
+    if (subtotalEl) subtotalEl.textContent = 'Calculando…';
+    if (totalEl) totalEl.textContent = 'Calculando…';
+    if (discountRow) discountRow.hidden = true;
+    if (progressEl) progressEl.hidden = true;
+    if (shippingBox) shippingBox.hidden = true;
     ++requestSeq;
     ++freightRequestSeq;
     previewLoading = true;
@@ -462,6 +578,12 @@
     updateCheckoutAvailability();
     renderItems();
     schedulePreview();
+  };
+  window.addEventListener('center-cart-change', cartUpdated);
+  window.addEventListener('center-cart-restored', event => {
+    if (isSubmitting || receipt || JSON.stringify(event.detail) === renderedItems) return;
+    cartUpdated();
+    notifyCart('Carrinho atualizado. Confira os itens e a entrega.');
   });
 
   const onlyDigits = (value) => String(value || '').replace(/\D/g, '');
@@ -497,8 +619,13 @@
       }
       return;
     }
-    if (lastKnownCep === cep) return;
+    if (lastKnownCep === cep || addressRequest?.cep === cep) return;
     const seq = ++cepLookupSeq;
+    const controller = new AbortController();
+    addressRequest?.controller.abort();
+    addressRequest = { cep, controller };
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    if (retryAddress) retryAddress.hidden = true;
     if (cepStatus) {
       cepStatus.textContent = 'Buscando endereço…';
       cepStatus.className = 'field-inline-status is-loading';
@@ -506,6 +633,7 @@
 
     try {
       const response = await fetch(CEP_ENDPOINT, {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
@@ -532,16 +660,36 @@
     } catch {
       if (seq !== cepLookupSeq || onlyDigits(cepInput.value) !== cep) return;
       if (cepStatus) {
-        cepStatus.textContent = 'Não encontramos o CEP. Preencha o endereço manualmente.';
+        cepStatus.textContent = 'Não foi possível localizar o CEP. Confira os números ou preencha o endereço manualmente.';
         cepStatus.className = 'field-inline-status is-warning';
       }
+      if (retryAddress) retryAddress.hidden = false;
+    } finally {
+      window.clearTimeout(timeout);
+      if (addressRequest?.controller === controller) addressRequest = null;
     }
   };
+
+  retryAddress?.addEventListener('click', () => {
+    if (!isSubmitting && !pickupSelected) void lookupCep();
+  });
 
   cepInput?.addEventListener('input', () => {
     if (pickupSelected) return;
     const cep = onlyDigits(cepInput.value);
-    cepInput.value = formatCep(cep);
+    const formatted = formatCep(cep);
+    if (formatted !== cepInput.value) {
+      const left = onlyDigits(cepInput.value.slice(0, cepInput.selectionStart ?? cepInput.value.length)).length;
+      cepInput.value = formatted;
+      const cursor = left + (left > 5 ? 1 : 0);
+      cepInput.setSelectionRange?.(cursor, cursor);
+    }
+    if (cep.length === 8 && (lastKnownCep === cep || addressRequest?.cep === cep)) return;
+    addressRequest?.controller.abort();
+    addressRequest = null;
+    shippingRequest?.abort();
+    if (shippingBox) shippingBox.hidden = true;
+    if (retryAddress) retryAddress.hidden = true;
     ++cepLookupSeq;
     ++freightRequestSeq;
     if (lastKnownCep !== cep) {
@@ -562,7 +710,9 @@
       }
     }
   });
-  cepInput?.addEventListener('blur', lookupCep);
+  cepInput?.addEventListener('blur', () => {
+    if (!retryAddress || retryAddress.hidden) void lookupCep();
+  });
 
   // Preserve a retry identifier for this exact checkout payload, without
   // storing addresses or customer names in sessionStorage.
@@ -794,7 +944,7 @@
           ? 'Pagamento indisponível no momento. Tente novamente mais tarde.'
           : 'Nenhum pagamento é cobrado nesta etapa. A equipe confirmará o pedido.';
       if (heroDescription) heroDescription.textContent = checkoutProEnabled
-        ? 'Confira seu kit, calcule a entrega pelo CEP e finalize com segurança.'
+        ? 'Confira os itens e informe o CEP para calcular a entrega.'
         : 'Confira os produtos e calcule sua entrega.';
       if (checkoutButton) checkoutButton.textContent = checkoutProEnabled
         ? 'Ir para pagamento seguro' : 'Enviar pedido para confirmação';
