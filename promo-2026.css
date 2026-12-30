@@ -171,13 +171,10 @@
 .home-kit-options__head .home-kit-options__close {width:44px;height:44px}
 .home-kit-options [data-kit-error] {color:#8b3226;line-height:1.45;margin:0}
 .home-kit-options :is(button,select):focus-visible {outline:2px solid #845325;outline-offset:3px}
-.home-kit-art__details {line-height:1.45;text-wrap:balance}
 @media(max-width:480px){
  .home-kit-options__form {gap:14px;padding:16px}
  .home-kit-options__total {flex-wrap:wrap;gap:6px}
  .home-kit-options__submit {padding:10px 12px;white-space:normal;line-height:1.35}
- .home-kit-art__details {font-size:.75rem}
  .home-kit-art__offer {justify-content:center}
- .home-kit-art__price-art {width:min(100%,182px)}
  .home-kit-art__checkout .home-kit-art__button {min-height:46px}
 }
