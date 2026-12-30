@@ -54,3 +54,4 @@
   .site-header .header__inner {gap:2px}
   .catalog-page .site-header .cart-header-link {max-width:94px;white-space:normal}
 }
+.category-page .category-gallery__footer {display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:14px 26px}

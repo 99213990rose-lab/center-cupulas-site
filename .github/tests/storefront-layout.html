@@ -29,7 +29,7 @@
      const w=d.documentElement.clientWidth;
      const prefix=path+' '+width+'px ';
      check(d.documentElement.scrollWidth<=w+1,prefix+'page overflow '+d.documentElement.scrollWidth);
-     for(const e of d.querySelectorAll('.store-card__buy,.pdp-buy,.header__inner>a,.nav-toggle,.home2-cart,.cart-item__controls,.pdp-freight__fields,.cart-totals,.minimal-search,.pdp-stepper,.store-filters select,.home-kit-art__button')){
+     for(const e of d.querySelectorAll('.store-card__buy,.pdp-buy,.header__inner>a,.nav-toggle,.home2-cart,.cart-item__controls,.pdp-freight__fields,.cart-totals,.minimal-search,.pdp-stepper,.store-filters select,.measure-finder input,.measure-finder select,.measure-finder button,.home-kit-art__button')){
        const box=e.getBoundingClientRect();
        if(!box.width)continue;
        check(box.left>=-1&&box.right<=w+1,prefix+e.className+' outside viewport');
@@ -57,6 +57,18 @@
    return d;
  }
  try{
+   const guide=await inspect('guia-de-medidas.html');
+   const form=guide.querySelector('.measure-finder form');
+   for(const [name,value] of Object.entries({topo:'20',base:'35',altura:'25',formato:'conica'})){
+     form.elements.namedItem(name).value=value;
+   }
+   const query=new URLSearchParams(new frame.contentWindow.FormData(form));
+   const result=await inspect('loja.html?'+query,1);
+   check(result.querySelector('.store-card')?.id==='conica-20-35-25','guide model');
+   check(result.querySelector('[data-shop-search]').value==='20 × 35 × 25','guide search');
+   for(const page of ['como-comprar','tecidos-e-acabamentos','cupulas-conicas','cupulas-cilindricas','cupulas-quadradas','cupulas-retangulares']){
+     await inspect(page+'.html');
+   }
    const home=await inspect('index.html',4);
    home.querySelector('[data-kit-buy]').click();
    check(home.querySelector('[data-kit-dialog]').open,'kit options');

@@ -25,7 +25,10 @@
  const colorField=document.querySelector('[data-store-color]');
  const reset=document.querySelector('[data-store-reset]');
  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- const initialQuery=(params.get('q')||'').trim().slice(0,90);
+ const measurements=['topo','base','altura'].map(key=>params.get(key)||'');
+ const guideQuery=measurements.every(value=>/^\d{1,8}(?:[.,]\d{1,8})?$/.test(value))
+   ?measurements.join(' × '):'';
+ const initialQuery=(params.get('q')||guideQuery).trim().slice(0,90);
  if(shopInput)shopInput.value=initialQuery;
  if(filters&&formatField&&colorField){
    formatField.value=products.concat(references).find(p=>p.format===params.get('formato'))?.format||'';
@@ -239,6 +242,7 @@
     clearTimeout(timer);
     render();
     const url=new URL(window.location.href);
+    for(const key of ['topo','base','altura'])url.searchParams.delete(key);
     for(const field of [shopInput,formatField,colorField]){
       if(!field)continue;
       const value=field.value.trim();
