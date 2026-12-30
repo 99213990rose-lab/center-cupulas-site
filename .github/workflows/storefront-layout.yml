@@ -7,6 +7,7 @@ on:
       - 'cupula-*.html'
       - 'produto.*'
       - 'cart.js'
+      - 'promo-kit.js'
       - 'carrinho.*'
       - '*.css'
       - 'catalogo.js'
@@ -23,5 +24,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Verify saved carts and quantity limits
+        run: node --test .github/tests/storefront-cart.test.mjs
       - name: Check responsive pages with isolated quotes
         run: python3 .github/tests/storefront-layout.py

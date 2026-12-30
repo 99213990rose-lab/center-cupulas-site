@@ -889,27 +889,32 @@
       }
 
       if (configuration.material !== 'Voal' && lastPriceQuote?.status === 'estimate' && lastPriceQuote.confidence !== 'low' && window.CenterCupulasCart) {
-        window.CenterCupulasCart.add({
-          format: configuration.formatData.key,
-          format_label: configuration.format,
-          material: configuration.material,
-          color: configuration.color,
-          top: Number(configuration.upper),
-          bottom: Number(configuration.lower),
-          height: Number(configuration.height),
-          quantity: Number(configuration.quantity || 1),
-          reference: configuration.measureMode === 'suggested' ? configuration.reference.reference : null,
-          observations: configuration.observations,
-          // Visual reference only; this is never sent to payment/pricing endpoints.
-          preview_image: getCatalogVisual(configuration.formatData, configuration.material, configuration.visualColor).image,
-          quote_snapshot: {
-            unit_price: lastPriceQuote.unit_price,
-            total: lastPriceQuote.total,
-            confidence: lastPriceQuote.confidence,
-            exact_reference: lastPriceQuote.exact_reference,
-            engine_version: lastPriceQuote.engine_version
-          }
-        });
+        try {
+          window.CenterCupulasCart.add({
+            format: configuration.formatData.key,
+            format_label: configuration.format,
+            material: configuration.material,
+            color: configuration.color,
+            top: Number(configuration.upper),
+            bottom: Number(configuration.lower),
+            height: Number(configuration.height),
+            quantity: Number(configuration.quantity || 1),
+            reference: configuration.measureMode === 'suggested' ? configuration.reference.reference : null,
+            observations: configuration.observations,
+            // Visual reference only; this is never sent to payment/pricing endpoints.
+            preview_image: getCatalogVisual(configuration.formatData, configuration.material, configuration.visualColor).image,
+            quote_snapshot: {
+              unit_price: lastPriceQuote.unit_price,
+              total: lastPriceQuote.total,
+              confidence: lastPriceQuote.confidence,
+              exact_reference: lastPriceQuote.exact_reference,
+              engine_version: lastPriceQuote.engine_version
+            }
+          });
+        } catch (error) {
+          fields.priceBody.textContent = window.CenterCupulasCart.errorMessage?.(error) || 'Confira os itens no carrinho.';
+          return;
+        }
         window.CenterCupulas?.sendWebEvent?.('cart_add', {
           placement: form.closest('dialog') ? 'configurator_dialog' : 'configurator_page',
           ctaText: configuration.format

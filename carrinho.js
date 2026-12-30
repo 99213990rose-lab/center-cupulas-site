@@ -118,13 +118,16 @@
       notifyCart('O carrinho mudou. Confira os itens antes de continuar.');
       return;
     }
-    cart.write(snapshot.original);
+    try { cart.write(snapshot.original); }
+    catch (error) { notifyCart(cart.errorMessage(error)); return; }
     itemsHost.querySelectorAll('[data-cart-qty]')[snapshot.index]?.focus();
     notifyCart('Item restaurado.');
   });
 
+  let renderedItems = '';
   const renderItems = () => {
     const items = cart.read();
+    renderedItems = JSON.stringify(items);
     const empty = items.length === 0;
     if (emptyState) emptyState.hidden = !empty;
     if (summary) summary.hidden = empty;
@@ -182,7 +185,8 @@
           return;
         }
         if (count === Number(input.defaultValue)) return;
-        cart.setQuantity(id, count);
+        try { cart.setQuantity(id, count); }
+        catch (error) { input.value=input.defaultValue; notifyCart(cart.errorMessage(error)); return; }
         if (!selector) return;
         const updated = [...itemsHost.querySelectorAll('[data-cart-id]')].find(el=>el.dataset.cartId===id);
         const next = updated?.querySelector(selector);
@@ -204,7 +208,8 @@
         const index=original.findIndex(item=>item.id===id);
         if(index<0)return;
         const item=original[index];
-        cart.remove(id);
+        try { cart.remove(id); }
+        catch (error) { notifyCart(cart.errorMessage(error)); return; }
         notifyCart((item.kind==='promo_kit'?'Kit removido':'Item removido')+' · '+
           [item.top,item.bottom,item.height].join(' × ')+' cm', {
             original,index,remaining:JSON.stringify(cart.read())
@@ -536,7 +541,7 @@
     timer = window.setTimeout(refreshPreview, 180);
   };
 
-  window.addEventListener('center-cart-change', () => {
+  const cartUpdated = () => {
     notifyCart('');
     if (subtotalEl) subtotalEl.textContent = 'Calculando…';
     if (totalEl) totalEl.textContent = 'Calculando…';
@@ -554,6 +559,12 @@
     updateCheckoutAvailability();
     renderItems();
     schedulePreview();
+  };
+  window.addEventListener('center-cart-change', cartUpdated);
+  window.addEventListener('center-cart-restored', event => {
+    if (isSubmitting || receipt || JSON.stringify(event.detail) === renderedItems) return;
+    cartUpdated();
+    notifyCart('Carrinho atualizado. Confira os itens e a entrega.');
   });
 
   const onlyDigits = (value) => String(value || '').replace(/\D/g, '');

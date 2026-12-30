@@ -150,14 +150,29 @@
     button.addEventListener('click',()=>{
       const cart=window.CenterCupulasCart;
       if(!cart){price.textContent='Atualize a página para comprar';button.disabled=true;return;}
-      cart.add({format:p.format,format_label:p.label,material:p.material,color:p.color,
-        top:p.top,bottom:p.bottom,height:p.height,quantity:1,reference:p.ref,
-        observations:'',preview_image:'assets/catalogo/variants/'+p.image,
-        quote_snapshot:{unit_price:q.unit_price,total:q.total,confidence:q.confidence,
-          exact_reference:q.exact_reference,engine_version:q.engine_version}});
+      if(button.disabled)return;
+      button.disabled=true;
+      try{
+        cart.add({format:p.format,format_label:p.label,material:p.material,color:p.color,
+          top:p.top,bottom:p.bottom,height:p.height,quantity:1,reference:p.ref,
+          observations:'',preview_image:'assets/catalogo/variants/'+p.image,
+          quote_snapshot:{unit_price:q.unit_price,total:q.total,confidence:q.confidence,
+            exact_reference:q.exact_reference,engine_version:q.engine_version}});
+      }catch(error){
+        button.disabled=false;
+        price.textContent=cart.errorMessage?.(error)||'Confira seu carrinho e tente novamente.';
+        el.classList.add('store-card--consult');
+        return;
+      }
       try{window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'storefront',ctaText:p.id});}catch{/* Optional measurement. */}
       window.location.assign('carrinho.html');
-    },{once:true});
+    });
+    window.addEventListener?.('pageshow',event=>{
+      if(!event.persisted)return;
+      price.textContent=cash.format(Number(q.total));
+      el.classList.remove('store-card--consult');
+      button.disabled=false;
+    });
   }catch{
     price.textContent='Preço indisponível';
     button.disabled=false;

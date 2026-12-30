@@ -151,6 +151,13 @@
    kit.querySelectorAll('[data-increase]')[1].click();
    check(kit.defaultView.CenterCupulasCart.read()[1].quantity===4,'kits use pairs');
    check(kit.querySelector('[data-cart-count]').textContent==='5','unit and kit count');
+   const currentCart=kit.defaultView.CenterCupulasCart;
+   const storage=kit.defaultView.localStorage;
+   const key='centerCupulasCartV1';
+   storage.setItem(key,JSON.stringify(currentCart.read().slice(0,1)));
+   kit.defaultView.dispatchEvent(new kit.defaultView.StorageEvent('storage',{key}));
+   check(kit.querySelectorAll('[data-cart-id]').length===1,'refresh cart from another tab');
+   check(kit.querySelector('[data-cart-count]').textContent==='3','update cart count after storage event');
    const catalog=await inspect('modelos.html');
    const search=catalog.querySelector('#catalog-search');
    search.value='30 cm por 40 cm por 25 cm';

@@ -37,20 +37,30 @@
     const selectedColor=material.value==='algodao'?color.value:'Natural';
     const cart=window.CenterCupulasCart;
     if(!cart)return;
-    const existing=cart.read().some(item=>
-      item.kind==='promo_kit' && item.format==='conica' &&
-      item.material===choice.label && item.color===selectedColor &&
-      Number(item.top)===12 && Number(item.bottom)===20 && Number(item.height)===20
-    );
-    if(!existing){
-      cart.add({
-        kind:'promo_kit',format:'conica',format_label:'Kit 2 cúpulas cônicas',
-        material:choice.label,color:selectedColor,
-        top:12,bottom:20,height:20,quantity:2,reference:null,observations:'',
-        // Fotos específicas de linho e algodão marrom ainda não estão no catálogo.
-        preview_image:material.value==='juta'?'assets/catalogo/variants/conica-juta-natural.webp'
-          :material.value==='algodao'?(images[selectedColor]||''):''
-      });
+    const notice=form.querySelector('[data-kit-error]');
+    if(notice)notice.hidden=true;
+    try{
+      const existing=cart.read().some(item=>
+        item.kind==='promo_kit' && item.format==='conica' &&
+        item.material===choice.label && item.color===selectedColor &&
+        Number(item.top)===12 && Number(item.bottom)===20 && Number(item.height)===20
+      );
+      if(!existing){
+        cart.add({
+          kind:'promo_kit',format:'conica',format_label:'Kit 2 cúpulas cônicas',
+          material:choice.label,color:selectedColor,
+          top:12,bottom:20,height:20,quantity:2,reference:null,observations:'',
+          // Fotos específicas de linho e algodão marrom ainda não estão no catálogo.
+          preview_image:material.value==='juta'?'assets/catalogo/variants/conica-juta-natural.webp'
+            :material.value==='algodao'?(images[selectedColor]||''):''
+        });
+      }
+    }catch(error){
+      if(notice){
+        notice.textContent=cart.errorMessage?.(error)||'Confira os itens no carrinho.';
+        notice.hidden=false;
+      }
+      return;
     }
     dialog.close();
     window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'home_kit_99_90',ctaText:'escolher_tecido_e_comprar'});

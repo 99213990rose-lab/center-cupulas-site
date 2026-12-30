@@ -121,9 +121,9 @@
        observations:'',preview_image:'assets/catalogo/variants/'+p.image,
        quote_snapshot:{unit_price:q.unit_price,total:q.total,confidence:q.confidence,
          exact_reference:q.exact_reference,engine_version:q.engine_version}});
-   }catch{
+   }catch(error){
      buy.disabled=false;
-     status.textContent='Não foi possível salvar o item. Confira o carrinho e tente novamente.';
+     status.textContent=cart.errorMessage?.(error)||'Não foi possível salvar o item. Confira o carrinho e tente novamente.';
      return;
    }
    try{window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'product_detail',ctaText:p.id});}catch{/* Optional measurement. */}
