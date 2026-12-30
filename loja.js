@@ -14,19 +14,58 @@
  ];
  const detailUrls={"conica-20-35-25":"cupula-conica-bege-20x35x25.html","drum-25-25-15":"cupula-cilindrica-off-white-25x25x15.html","piramidal-15-30-20":"cupula-piramidal-quadrada-branca-15x30x20.html","drum-40-40-25":"cupula-cilindrica-bege-40x40x25.html","conica-10-35-23":"cupula-conica-off-white-10x35x23.html","drum-45-45-30":"cupula-cilindrica-preta-45x45x30.html","conica-27-35-26":"cupula-conica-branca-27x35x26.html"};
  const cash=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
- const searchQuery=(new URLSearchParams(window.location.search).get('q')||'').trim().slice(0,90);
- const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/×/g,'x').replace(/[^a-z0-9]+/g,' ').trim();
- const terms=normalize(searchQuery.replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1x').replace(/(\d)\s*cm\b/gi,'$1')).split(/\s+/).filter(Boolean);
- const searchMatches=p=>{
-   if(!terms.length)return true;
-   const info=normalize([p.name,p.label,p.format,p.color,p.material,p.ref,
-     p.top+'x'+p.bottom+'x'+p.height,p.top+' '+p.bottom+' '+p.height,'cupula abajur luminaria'].join(' '));
-   return terms.every(term=>info.includes(term));
- };
+ const params=new URLSearchParams(window.location.search);
  const shopInput=document.querySelector('[data-shop-search]');
- if(shopInput)shopInput.value=searchQuery;
+ const filters=document.querySelector('[data-store-filters]');
+ const formatField=document.querySelector('[data-store-format]');
+ const colorField=document.querySelector('[data-store-color]');
+ const reset=document.querySelector('[data-store-reset]');
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const initialQuery=(params.get('q')||'').trim().slice(0,90);
+ if(shopInput)shopInput.value=initialQuery;
+ if(filters&&formatField&&colorField){
+   formatField.value=products.find(p=>p.format===params.get('formato'))?.format||'';
+   colorField.value=products.find(p=>p.color===params.get('cor'))?.color||'';
+   filters.hidden=false;
+ }
+
+ // Compare complete dimensions in order. A reference number is not a diameter.
+ function parseQuery(value){
+   const input=normalize(value).replace(/off[\s-]*white/g,'offwhite')
+     .replace(/(\d)\s*(?:cm|centimetros?)\b/g,'$1')
+     .replace(/(\d)\s*(?:[x×*]|por)\s*(?=\d)/g,'$1x')
+     .replace(/\bref(?:erencia)?\.?\s*0*(\d+)/g,'ref$1')
+     .replace(/(\d)[,.](\d)/g,'$1.$2');
+   const tokens=input.match(/\d+(?:\.\d+)?(?:x\d+(?:\.\d+)?){1,2}|ref\d+|\d+(?:\.\d+)?|[a-z]+/g)||[];
+   const ignore=new Set(['de','do','da','para','em','com','cor','modelo','formato','cm']);
+   const aliases={cupulas:'cupula',abajures:'abajur',luminarias:'luminaria',conicas:'conica',
+     conico:'conica',cilindricas:'cilindrica',cilindro:'cilindrica',cilindrico:'cilindrica',
+     quadradas:'quadrada',quadrado:'quadrada',piramidais:'piramidal',brancas:'branca',
+     pretas:'preta',beges:'bege',redonda:'redonda'};
+   const terms=tokens.filter(t=>!ignore.has(t)).map(t=>Object.hasOwn(aliases,t)?aliases[t]:t);
+   const numbers=terms.filter(t=>/^\d/.test(t));
+   if(numbers.length===3&&numbers.every(t=>!t.includes('x'))){
+     return [...terms.filter(t=>!numbers.includes(t)),numbers.join('x')];
+   }
+   return terms;
+ }
+ function matches(p,terms){
+   const words=normalize([p.name,p.label,p.material,p.color,p.format==='piramidal-quadrada'?'':'redonda',
+     'cupula abajur luminaria'].join(' ')).replace(/off[\s-]*white/g,'offwhite').split(/[^a-z]+/);
+   const dims=[p.top,p.bottom,p.height];
+   return terms.every(term=>{
+     if(/^ref\d+$/.test(term))return p.ref===term.slice(3);
+     if(/^\d/.test(term)){
+       const size=term.split('x').map(Number);
+       if(size.length===1)return dims.includes(size[0])||p.ref===term;
+       return dims.slice(0,size.length).every((v,i)=>v===size[i]);
+     }
+     return words.some(word=>word.startsWith(term));
+   });
+ }
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const custom=p=>'modelos.html?formato='+encodeURIComponent(p.format)+'#monte';
+ const custom=p=>'modelos.html?'+new URLSearchParams({formato:p.format,cor:p.color,
+   superior:p.top,base:p.bottom,altura:p.height})+'#monte';
  function createCard(p) {
   const el=document.createElement('article');
   el.className='store-card'; el.id=p.id;
@@ -40,7 +79,7 @@
      '<p class="store-card__price" data-price role="status" aria-live="polite">Consultando preço…</p>'+
      '<p class="store-card__explain">Frete no carrinho</p>'+
      '<button class="button button--dark store-card__buy" type="button" disabled data-buy>Verificando preço…</button>'+
-     '<a class="store-card__custom" href="'+custom(p)+'">Personalizar ↗</a></div>';
+     '<a class="store-card__custom" href="'+escape(custom(p))+'">Personalizar ↗</a></div>';
   return el;
  }
  async function quoteOne(p,el) {
@@ -67,7 +106,7 @@
         observations:'',preview_image:'assets/catalogo/variants/'+p.image,
         quote_snapshot:{unit_price:q.unit_price,total:q.total,confidence:q.confidence,
           exact_reference:q.exact_reference,engine_version:q.engine_version}});
-      window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'storefront',ctaText:p.id});
+      try{window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'storefront',ctaText:p.id});}catch{/* Optional measurement. */}
       window.location.assign('carrinho.html');
     },{once:true});
   }catch{
@@ -88,19 +127,65 @@
  }
  for(const host of document.querySelectorAll('[data-store-products]')){
   const limit=Math.min(products.length,Math.max(1,Number(host.dataset.limit)||products.length));
-  const selected=host.dataset.limit?products.slice(0,limit):products.filter(searchMatches);
   const resultText=document.querySelector('[data-store-results]');
-  if(resultText&&searchQuery)resultText.textContent=selected.length+
-    (selected.length===1?' resultado':' resultados')+' para “'+searchQuery+'”.';
-  if(!selected.length){
-    host.innerHTML='<div class="store-empty"><p>Nenhum produto encontrado.</p>'+
-      '<a href="modelos.html#monte">Fazer sob medida</a> · <a href="loja.html">Limpar busca</a></div>';
-    continue;
+  const cards=new Map();
+  let pending=[],active=0;
+  function pump(){
+    while(active<3&&pending.length){
+      const p=pending.shift();
+      const card=cards.get(p.id);
+      if(card.started)continue;
+      card.started=true;
+      active++;
+      quoteOne(p,card.el).finally(()=>{active--;pump()});
+    }
   }
-  const cards=selected.map(createCard);
-  host.replaceChildren(...cards);
-  (async()=>{for(let i=0;i<cards.length;i+=3)
-    await Promise.all(cards.slice(i,i+3).map((c,j)=>quoteOne(selected[i+j],c)));
-  })();
+  function render(){
+    const q=(shopInput?.value??initialQuery).trim().slice(0,90);
+    const format=formatField?.value||'',color=colorField?.value||'';
+    const terms=parseQuery(q);
+    const selected=host.dataset.limit?products.slice(0,limit):products.filter(p=>
+      (!format||format===p.format)&&(!color||color===p.color)&&matches(p,terms));
+    if(reset)reset.hidden=!(q||format||color);
+    if(resultText)resultText.textContent=selected.length+
+      (selected.length===1?' modelo':' modelos')+(q?' para “'+q+'”':'');
+    pending=[];
+    if(!selected.length){
+      host.innerHTML='<div class="store-empty"><p>Nenhum modelo encontrado com essa combinação.</p>'+
+        '<a href="loja.html">Ver todos os modelos</a><a href="modelos.html#monte">Montar sob medida</a></div>';
+      return;
+    }
+    host.replaceChildren(...selected.map(p=>{
+      if(!cards.has(p.id))cards.set(p.id,{el:createCard(p),started:false});
+      return cards.get(p.id).el;
+    }));
+    pending=selected.slice();
+    pump();
+  }
+  render();
+  if(!shopInput||host.dataset.limit)continue;
+  let timer;
+  function apply(){
+    clearTimeout(timer);
+    render();
+    const url=new URL(window.location.href);
+    for(const field of [shopInput,formatField,colorField]){
+      if(!field)continue;
+      const value=field.value.trim();
+      if(value)url.searchParams.set(field.name,value);
+      else url.searchParams.delete(field.name);
+    }
+    try{window.history.replaceState(window.history.state,'',url)}catch{/* Search remains usable. */}
+  }
+  shopInput.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(apply,220)});
+  formatField?.addEventListener('change',apply);
+  colorField?.addEventListener('change',apply);
+  shopInput.form?.addEventListener('submit',event=>{
+    event.preventDefault();
+    apply();
+    const heading=document.getElementById('produtos-titulo');
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'start'});
+  });
  }
 })();

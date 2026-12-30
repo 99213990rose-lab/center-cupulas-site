@@ -1,0 +1,56 @@
+/* Keep navigation and the cart reachable at every screen width. */
+.site-header .store-cart-link,
+.site-header .account-header-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  min-width:44px;
+  color:#392d25;
+  font-size:.82rem;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+  position:relative;
+}
+.site-header .store-cart-link svg,.site-header .account-header-link svg {flex:none}
+.site-header .account-header-link svg {width:21px;height:21px}
+.site-header .store-cart-link:hover .store-nav-text,
+.site-header .account-header-link:hover .store-nav-text {text-decoration:underline;text-underline-offset:4px}
+.site-header :is(a,button):focus-visible {outline:2px solid #825829;outline-offset:2px;border-radius:6px}
+.site-header .store-cart-link .cart-count {background:#523822;color:white;line-height:1}
+.site-header .header__inner {gap:clamp(12px,1.7vw,25px)}
+@media(max-width:1160px){
+  .site-header .header__inner {gap:10px}
+  .site-header .header__inner>.brand {min-width:0}
+  .site-header .header__inner .store-nav-text {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  .site-header .store-cart-link .cart-count {
+    position:absolute;top:0;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:10px;
+    box-shadow:0 0 0 2px #fff;
+  }
+}
+@media(min-width:901px) and (max-width:1160px){
+  .site-header .nav {gap:clamp(10px,1.25vw,16px)}
+  .site-header .nav a {white-space:nowrap}
+}
+@media(max-width:900px){
+  .site-header .nav-toggle {flex:0 0 44px;height:44px;padding:9px;margin-left:auto}
+  .site-header .nav {max-height:calc(100dvh - 100px);overflow-y:auto;overscroll-behavior:contain}
+  .site-header .nav a {min-height:44px;display:flex;align-items:center}
+}
+@media(max-width:540px){
+  .site-header .header__inner {gap:4px;width:calc(100% - 24px)}
+  .site-header .header__inner>.brand {gap:5px}
+  .site-header .header__inner>.brand .brand__mark {width:43px}
+  .site-header .header__inner>.brand small {font-size:.55rem;letter-spacing:.16em}
+  .site-header .header__inner>.brand strong {font-size:.92rem}
+  .catalog-page .site-header .cart-header-link {font-size:.76rem;padding:8px 10px;min-height:44px}
+  .home2-page .site-header .brand-heritage__seal {margin-left:0;align-self:center}
+}
+@media(max-width:350px){
+  .site-header .header__inner {gap:2px}
+  .catalog-page .site-header .cart-header-link {max-width:94px;white-space:normal}
+}

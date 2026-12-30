@@ -22,3 +22,43 @@
   .store-grid .store-card__type { letter-spacing:.02em; font-size:.61rem; }
   .store-grid .store-card__custom { padding:12px 0; }
 }
+
+/* Filters live beside the search and retain a shareable query string. */
+.store-page .store-hero {padding:34px 0 28px}
+.store-page .store-hero h1 {font-size:clamp(2.2rem,4vw,3.6rem);margin-bottom:8px}
+.store-page .store-hero .container>p {margin:0}
+.store-page .store-hero .eyebrow {margin-bottom:8px}
+.store-page .minimal-search {margin-top:16px}
+.store-page .minimal-search input {font-size:1rem}
+.store-filters {display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:14px}
+.store-filters label {display:grid;gap:5px;color:#594939;font-size:.78rem;font-weight:700}
+.store-filters select {
+  width:100%;min-width:165px;padding:8px 12px;min-height:44px;
+  border:1px solid #cfc5bc;border-radius:10px;background:#fff;
+  color:#342a21;font:inherit;font-size:1rem;font-weight:500;cursor:pointer;
+}
+.store-filters select:focus-visible,.store-page .minimal-search:focus-within {outline:2px solid #805930;outline-offset:3px}
+.store-reset,.store-empty a {
+  display:inline-flex;align-items:center;min-height:44px;color:#674529;text-decoration:underline;
+  text-underline-offset:4px;font-size:.86rem;font-weight:650;
+}
+.store-page .store-empty a {margin-inline:10px}
+.store-page .store-empty p {margin:0 0 8px}
+.store-page .store-listing {padding:32px 0 45px}
+.store-page .store-section-heading {margin-bottom:10px;gap:10px;flex-wrap:wrap}
+.store-page .store-section-heading h2 {scroll-margin-top:100px}
+.store-page .store-section-heading .shop-search-status {color:#655548;margin:0;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .store-page .store-hero {padding:20px 0}
+  .store-page .store-listing {padding-top:22px}
+  .store-page .store-hero .container>p:not(.eyebrow){line-height:1.4}
+  .store-page .store-hero .eyebrow {display:none}
+  .store-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+  .store-filters select {min-width:0;padding:8px}
+  .store-filters label {min-width:0}
+  .store-reset {grid-column:1/-1;justify-self:start}
+  .store-page .store-section-heading {display:flex;align-items:baseline}
+  .store-page .minimal-search input {min-width:0}
+  .store-page .store-measures {gap:0 12px}
+  .store-page .store-measures a {padding:8px 0}
+}

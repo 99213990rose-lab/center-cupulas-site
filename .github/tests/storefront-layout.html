@@ -17,7 +17,7 @@
    await pause(450);
    return d;
  }
- const widths=[320,360,375,390,430,768,1024,1280,1440];
+ const widths=[320,360,375,390,430,600,768,900,901,1024,1120,1161,1280,1440];
  async function inspect(path,count){
    const d=await load(path);
    const win=d.defaultView;
@@ -35,6 +35,13 @@
        check(box.left>=-1&&box.right<=w+1,prefix+e.className+' outside viewport');
        check(e.scrollWidth<=e.clientWidth+2,prefix+e.className+' overflowing by '+(e.scrollWidth-e.clientWidth));
      }
+     const navItems=[...d.querySelectorAll('.header__inner > :is(.brand,.nav-toggle,.nav,.account-header-link,.store-cart-link,.cart-header-link,.brand-heritage)')]
+       .filter(el=>win.getComputedStyle(el).position!=='absolute'&&el.getBoundingClientRect().width>0);
+     for(let i=1;i<navItems.length;i++){
+       check(navItems[i].getBoundingClientRect().left>=navItems[i-1].getBoundingClientRect().right-1,prefix+'header overlap');
+     }
+     const cart=d.querySelector('.store-cart-link,.cart-header-link');
+     check(cart?.getBoundingClientRect().height>=42,prefix+'cart access');
      const rows=new Map();
      for(const card of d.querySelectorAll('.store-card')){
        const y=card.getBoundingClientRect().top;
@@ -56,6 +63,18 @@
    home.querySelector('[data-kit-close]').click();
    const shop=await inspect('loja.html',7);
    const links=[...shop.querySelectorAll('.store-card__image')].map(e=>e.getAttribute('href'));
+   const select=(sel,val)=>{
+     const field=shop.querySelector(sel);
+     field.value=val;field.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+   };
+   select('[data-store-format]','drum');
+   check(shop.querySelectorAll('.store-card').length===3,'cylindrical filter');
+   select('[data-store-color]','Preto');
+   check(shop.querySelectorAll('.store-card').length===1&&shop.querySelector('.store-card').id==='drum-45-45-30','combined filter');
+   const custom=new URL(shop.querySelector('.store-card__custom').href);
+   check(custom.searchParams.get('cor')==='Preto'&&custom.searchParams.get('altura')==='30','prefilled customization');
+   select('[data-store-color]','Branco');
+   check(shop.querySelector('.store-empty a'),'empty search recovery');
    await inspect('loja.html?q=20+x+35+x+25+cm',1);
    for(const url of links)await inspect(url);
    const product=frame.contentDocument;

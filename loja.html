@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#241812"><meta name="robots" content="index,follow,max-image-preview:large">
 <title>Loja de Cúpulas para Abajur | Center Cúpulas</title>
-<meta name="description" content="Veja modelos de cúpulas cônicas, cilíndricas, quadradas e sino com medidas definidas. Consulte os preços atualizados, calcule frete e compre pelo site.">
+<meta name="description" content="Encontre cúpulas cônicas, cilíndricas ou quadradas por cor e tamanho. Compare medidas e preços, personalize seu modelo e calcule o frete no carrinho.">
 <link rel="canonical" href="https://www.centercupulas.com.br/loja.html">
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="Center Cúpulas">
 <meta property="og:title" content="Loja de Cúpulas para Abajur | Center Cúpulas">
@@ -19,6 +19,7 @@
 <link rel="stylesheet" href="promo-2026.css">
 <script defer src="promo-2026.js"></script>
 <link rel="stylesheet" href="storefront-cards.css">
+<link rel="stylesheet" href="store-navigation.css">
 </head><body class="store-page">
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
@@ -32,26 +33,44 @@
         <a href="reformas.html">Reforma</a>
         <a href="cupulas-atacado.html">Atacado</a>
       </nav>
-<a class="account-header-link" href="meus-pedidos.html">Minha conta</a><a class="button button--sm button--gold header__cta" href="carrinho.html">Meu pedido</a></div></header>
+<a class="account-header-link" href="meus-pedidos.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/></svg><span class="store-nav-text">Minha conta</span></a><a class="store-cart-link" href="carrinho.html"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="19" cy="20" r="1"/><path d="M2 3h2l2.4 12h12.7l2.4-9H5"/></svg><span class="store-nav-text">Carrinho</span><span class="cart-count" data-cart-count hidden>0</span></a></div></header>
 
 <!-- A campanha de kit é destacada somente na página inicial; os preços seguem calculados pelo servidor. -->
 
 <main id="conteudo">
 <section class="store-hero"><div class="container">
  <p class="eyebrow">Loja</p><h1>Encontre sua cúpula.</h1>
- <p>Preço no produto. Frete no carrinho.</p>
- <form class="minimal-search" action="loja.html" method="get" role="search">
+ <p>Busque pelo modelo, pela cor ou pelas medidas em centímetros.</p>
+ <form id="store-search" class="minimal-search" action="loja.html" method="get" role="search">
   <label class="sr-only" for="shop-search">Buscar cúpula, cor ou medida</label>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-  <input id="shop-search" data-shop-search name="q" type="search" maxlength="90" autocomplete="off" placeholder="Modelo, cor ou medida">
+  <input id="shop-search" data-shop-search name="q" type="search" maxlength="90" autocomplete="off" placeholder="Ex. 20 × 35 × 25">
   <button type="submit">Buscar</button>
  </form>
- <p><a class="minimal-inline" href="modelos.html#monte">Precisa de outro tamanho? Sob medida →</a></p>
+ <div class="store-filters" data-store-filters hidden>
+  <label>Formato
+   <select name="formato" form="store-search" data-store-format>
+    <option value="">Todos</option>
+    <option value="conica">Cônica</option>
+    <option value="drum">Cilíndrica</option>
+    <option value="piramidal-quadrada">Quadrada</option>
+   </select>
+  </label>
+  <label>Cor
+   <select name="cor" form="store-search" data-store-color>
+    <option value="">Todas</option>
+    <option>Bege</option>
+    <option>Branco</option>
+    <option value="Off White">Off-white</option>
+    <option>Preto</option>
+   </select>
+  </label>
+  <a class="store-reset" href="loja.html" data-store-reset hidden>Limpar filtros</a>
+ </div>
  </div></section>
 <section class="store-listing section" id="produtos" aria-labelledby="produtos-titulo"><div class="container">
-<div class="store-section-heading"><h2 id="produtos-titulo">Produtos</h2><p>Feitos sob encomenda.</p></div>
-<p class="shop-search-status" data-store-results role="status" aria-live="polite"></p>
-<p class="store-measures"><span>Medidas em cm · Topo × base × altura</span><a href="guia-de-medidas.html">Como medir a cúpula</a></p>
+<div class="store-section-heading"><h2 id="produtos-titulo" tabindex="-1">Produtos</h2><p class="shop-search-status" data-store-results role="status" aria-live="polite"></p></div>
+<p class="store-measures"><span>Topo × base × altura em cm · Fabricação sob encomenda</span><a href="guia-de-medidas.html">Como medir a cúpula</a></p>
 <div class="store-grid" data-store-products><p role="status">Carregando modelos…</p></div>
 <noscript><p>Ative o JavaScript para consultar os valores dos produtos. Você pode utilizar o <a href="modelos.html">catálogo de cúpulas</a>.</p></noscript>
 </div></section>
@@ -61,7 +80,7 @@
 <footer class="footer"><div class="container footer__grid">
 <div class="footer__brand"><a class="brand brand--footer" href="index.html"><span><strong>CENTER</strong><small>CÚPULAS</small></span></a><p>Fabricação sob encomenda para abajures e luminárias.</p></div>
 <div><h3>Comprar</h3><a href="loja.html">Loja</a><a href="modelos.html#monte">Cúpula personalizada</a><a href="cupulas-atacado.html">Atacado</a></div>
-<div><h3>Informações</h3><a href="guia-de-medidas.html">Guia de medidas</a><a href="como-comprar.html">Como comprar</a><a href="entregas-e-trocas.html">Entregas e trocas</a><a href="privacidade.html">Privacidade</a></div>
+<div><h3>Informações</h3><a href="guia-de-medidas.html">Guia de medidas</a><a href="como-comprar.html">Como comprar</a><a href="entregas-e-trocas.html">Entregas e trocas</a><a href="privacidade.html">Privacidade</a><a href="privacidade.html#preferencias" data-open-privacy-settings>Preferências de privacidade</a></div>
 <div><h3>Atendimento</h3><a href="https://wa.me/5512983216069" target="_blank" rel="noopener noreferrer">+55 12 98321-6069</a><a href="mailto:centercupulas@gmail.com">centercupulas@gmail.com</a></div>
 </div><div class="container footer__bottom"><span>© <span data-current-year>2026</span> Center Cúpulas.</span><span>Peças avulsas, reformas e projetos.</span></div></footer>
 </body></html>
