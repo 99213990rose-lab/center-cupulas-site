@@ -27,7 +27,12 @@
     price.textContent=money(choices[material.value]?.price??99.90);
   };
   material.addEventListener('change',updateSelection);
-  button.addEventListener('click',()=>{updateSelection();dialog.showModal();});
+  button.addEventListener('click',()=>{
+    const notice=form.querySelector('[data-kit-error]');
+    if(notice)notice.hidden=true;
+    updateSelection();
+    dialog.showModal();
+  });
   dialog.querySelector('[data-kit-close]')?.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close();});
   form.addEventListener('submit',event=>{
@@ -36,8 +41,11 @@
     if(!choice || (material.value==='algodao' && !colors.includes(color.value)))return;
     const selectedColor=material.value==='algodao'?color.value:'Natural';
     const cart=window.CenterCupulasCart;
-    if(!cart)return;
     const notice=form.querySelector('[data-kit-error]');
+    if(!cart){
+      if(notice){notice.hidden=false;notice.textContent='Recarregue a página para abrir o carrinho.'}
+      return;
+    }
     if(notice)notice.hidden=true;
     try{
       const existing=cart.read().some(item=>
@@ -63,7 +71,7 @@
       return;
     }
     dialog.close();
-    window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'home_kit_99_90',ctaText:'escolher_tecido_e_comprar'});
+    try{window.CenterCupulas?.sendWebEvent?.('cart_add',{placement:'home_kit_99_90',ctaText:'escolher_tecido_e_comprar'});}catch{/* Optional measurement. */}
     window.location.assign('carrinho.html#pedido');
   });
 })();

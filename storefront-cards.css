@@ -78,3 +78,7 @@
 .store-refs button,.store-custom p a {text-decoration:underline;text-underline-offset:4px;color:#6e482b;font-weight:700}
 .store-refs button {min-height:44px;background:none;border:0;padding:0;margin:8px 0 0;font-size:.9rem}
 .store-listing#produtos {scroll-margin-top:80px}
+@media(max-width:680px){
+  .home2-page .minimal-search input {font-size:1rem}
+  .home2-page .minimal-search button {min-height:44px}
+}

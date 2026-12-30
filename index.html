@@ -153,16 +153,17 @@
     <div class="home-kit-art__headline">
       <p class="home-kit-art__eyebrow"><span aria-hidden="true">✦</span> SÉRIE ESPECIAL · CENTER CÚPULAS</p>
       <h2 id="home-kit-art-title">Duas cúpulas <em>cônicas</em></h2>
+      <p class="home-kit-art__details">Em algodão · 12 × 20 × 20 cm cada</p>
     </div>
     <div class="home-kit-art__photos" aria-label="Duas cúpulas cônicas em tecido bege">
       <img src="assets/catalogo/variants/conica-tricoline-bege.webp" width="132" height="132" alt="Cúpula cônica em algodão bege, referência visual" loading="eager" decoding="async">
       <img src="assets/catalogo/variants/conica-tricoline-bege.webp" width="132" height="132" alt="" aria-hidden="true" loading="eager" decoding="async">
     </div>
-    <div class="home-kit-art__offer" aria-label="2 por R$ 99,90">
+    <div class="home-kit-art__offer" aria-label="2 cúpulas em algodão por R$ 99,90">
       <img class="home-kit-art__price-art" src="assets/promo/arte-2-por-9990.svg" alt="2 POR R$ 99,90" width="465" height="178" fetchpriority="high" decoding="async">
     </div>
     <div class="home-kit-art__checkout">
-      <button type="button" class="home-kit-art__button" data-kit-buy>
+      <button type="button" class="home-kit-art__button" data-kit-buy aria-haspopup="dialog" aria-controls="kit-options">
         Aproveitar agora
       </button>
     </div>
@@ -170,7 +171,7 @@
 </section>
 
 
-<dialog class="home-kit-options" data-kit-dialog aria-labelledby="home-kit-options-title" aria-describedby="home-kit-options-intro">
+<dialog id="kit-options" class="home-kit-options" data-kit-dialog aria-labelledby="home-kit-options-title" aria-describedby="home-kit-options-intro">
   <form class="home-kit-options__form" data-kit-form>
     <div class="home-kit-options__head">
       <div>
@@ -200,7 +201,7 @@
       <p class="home-kit-options__natural" data-kit-natural-note hidden>Linho e juta estão disponíveis apenas na cor natural.</p>
     </div>
     <div class="home-kit-options__total">
-      <div><small>VALOR DO KIT SELECIONADO</small><strong data-kit-selected-price>R$ 99,90</strong></div>
+      <div><small>VALOR DO KIT SELECIONADO</small><strong data-kit-selected-price aria-live="polite" aria-atomic="true">R$ 99,90</strong></div>
       <span>2 cúpulas por kit</span>
     </div>
     <p role="alert" data-kit-error hidden></p>
@@ -214,11 +215,11 @@
       <div class="container home2-hero__layout">
         <div class="home2-hero__copy">
           <h1 id="home2-hero-title">Escolha ou monte a cúpula do seu abajur, do seu jeito.</h1>
-          <p class="home2-hero__lead">Escolha um modelo ou personalize.</p>
+          <p class="home2-hero__lead">Compare medidas ou personalize o formato, o tecido e a cor.</p>
           <form class="minimal-search" action="loja.html" method="get" role="search" aria-label="Buscar cúpulas">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
             <label class="sr-only" for="home-search">Buscar cúpula, cor ou medida</label>
-            <input id="home-search" name="q" type="search" maxlength="90" placeholder="Buscar cúpula, cor ou medida" autocomplete="off">
+            <input id="home-search" name="q" type="search" maxlength="90" placeholder="Ex. bege ou 20 × 35 × 25" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
           <div class="home2-hero__actions">

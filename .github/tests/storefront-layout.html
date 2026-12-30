@@ -43,6 +43,13 @@
      }
      const cart=d.querySelector('.store-cart-link,.cart-header-link');
      check(cart?.getBoundingClientRect().height>=42,prefix+'cart access');
+     if(width===375){
+       const toggle=d.querySelector('.nav-toggle');
+       toggle.click();
+       check(toggle.getAttribute('aria-expanded')==='true'&&d.querySelector('#site-nav').classList.contains('is-open'),prefix+'menu open');
+       toggle.click();
+       check(toggle.getAttribute('aria-expanded')==='false',prefix+'menu close');
+     }
      const rows=new Map();
      for(const card of d.querySelectorAll('.store-card')){
        const y=card.getBoundingClientRect().top;
@@ -73,13 +80,40 @@
    const home=await inspect('index.html',4);
    home.querySelector('[data-kit-buy]').click();
    check(home.querySelector('[data-kit-dialog]').open,'kit options');
+   const dialog=home.querySelector('[data-kit-dialog]');
+   for(const width of [320,375,430,768,1280]){
+     frame.style.width=width+'px';
+     check(dialog.scrollWidth<=dialog.clientWidth+1,'kit dialog overflow '+width);
+     check(home.querySelector('[data-kit-close]').getBoundingClientRect().height>=44,'kit close target');
+   }
+   const material=home.querySelector('[data-kit-material]');
+   for(const choice of ['linho','juta','algodao']){
+     material.value=choice;
+     material.dispatchEvent(new frame.contentWindow.Event('change'));
+     const option=material.selectedOptions[0].textContent;
+     const price=home.querySelector('[data-kit-selected-price]').innerText;
+     check(option.replace(/\s/g,'').includes(price.replace(/\s/g,'')),'kit price '+choice);
+     check(home.querySelector('[data-kit-color]').disabled===(choice!=='algodao'),'kit color '+choice);
+   }
    home.querySelector('[data-kit-close]').click();
+   check(!dialog.open,'kit form closed');
    const shop=await inspect('loja.html',7);
    const links=[...shop.querySelectorAll('.store-card__image')].map(e=>e.getAttribute('href'));
    const select=(sel,val)=>{
      const field=shop.querySelector(sel);
      field.value=val;field.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
    };
+   const shopSearch=shop.querySelector('[data-shop-search]');
+   const refs=frame.contentWindow.CenterCupulasReferences;
+   check(refs.length===39 && !refs.some(ref=>ref.ref==='06'),'active reference list');
+   for(const reference of refs){
+     const q=[reference.top,reference.bottom,reference.height].join(' × ')+' cm';
+     shopSearch.value=q;
+     select('[data-store-format]','');
+     const hits=shop.querySelectorAll('.store-card,[data-ref-list] a');
+     check(hits.length===1&&hits[0].textContent.toLowerCase().includes('ref. '+reference.ref),'dimensions '+q);
+   }
+   shopSearch.value='';
    select('[data-store-format]','drum');
    check(shop.querySelectorAll('.store-card').length===3,'cylindrical filter');
    select('[data-store-color]','Preto');
