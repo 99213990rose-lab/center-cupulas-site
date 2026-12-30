@@ -1,0 +1,24 @@
+/* Vitrine e loja compartilham a mesma ordem de medidas e ações. */
+.store-measures {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 18px;
+  margin:0 0 18px; color:#594b41; font-size:.875rem; line-height:1.5;
+}
+.store-measures a {
+  color:#70451f; font-weight:700; text-decoration:underline; text-underline-offset:3px;
+}
+.store-grid .store-card__size { margin-top:auto; font-variant-numeric:tabular-nums; }
+.store-grid .store-card__buy { margin-top:6px; padding:10px 8px; font-size:.84rem; white-space:normal; }
+.store-grid .store-card__custom { font-size:.8rem; padding:9px 0; }
+.store-grid .store-card__explain { font-size:.76rem; color:#62564c; }
+.store-grid .store-card__price { font-variant-numeric:tabular-nums; }
+.store-grid .store-card h3 { text-wrap:balance; overflow-wrap:anywhere; }
+.store-grid .store-card h3 a:hover { text-decoration:underline; text-underline-offset:4px; }
+.store-grid .store-card__image:focus-visible { outline:3px solid #52321a; outline-offset:-5px; }
+.store-grid .store-empty { grid-column:1/-1; }
+@media (max-width:680px) {
+  .store-measures { font-size:.8rem; margin-bottom:12px; }
+  .store-grid .store-card__buy { font-size:.78rem; min-height:50px; padding:8px 5px; text-wrap:balance; }
+  .store-grid .store-card__size { font-size:.79rem; }
+  .store-grid .store-card__type { letter-spacing:.02em; font-size:.61rem; }
+  .store-grid .store-card__custom { padding:12px 0; }
+}

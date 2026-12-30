@@ -16,7 +16,7 @@
  const cash=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
  const searchQuery=(new URLSearchParams(window.location.search).get('q')||'').trim().slice(0,90);
  const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/×/g,'x').replace(/[^a-z0-9]+/g,' ').trim();
- const terms=normalize(searchQuery).split(/\s+/).filter(Boolean);
+ const terms=normalize(searchQuery.replace(/(\d)\s*[xX×]\s*(?=\d)/g,'$1x').replace(/(\d)\s*cm\b/gi,'$1')).split(/\s+/).filter(Boolean);
  const searchMatches=p=>{
    if(!terms.length)return true;
    const info=normalize([p.name,p.label,p.format,p.color,p.material,p.ref,
@@ -57,7 +57,8 @@
        Number(q.quantity)!==1||!Number.isFinite(Number(q.total))||Number(q.total)<=0||
        !Number.isFinite(Number(q.unit_price))||Number(q.unit_price)<=0)throw Error('consult');
     price.textContent=cash.format(Number(q.total));
-    button.disabled=false;button.textContent='Adicionar →';
+    button.disabled=false;button.textContent='Adicionar ao carrinho';
+    button.setAttribute('aria-label','Adicionar ao carrinho — '+p.name+' '+p.top+' × '+p.bottom+' × '+p.height+' cm');
     button.addEventListener('click',()=>{
       const cart=window.CenterCupulasCart;
       if(!cart){price.textContent='Atualize a página para comprar';button.disabled=true;return;}
@@ -70,8 +71,18 @@
       window.location.assign('carrinho.html');
     },{once:true});
   }catch{
-    price.textContent='Preço sob consulta';
-    button.disabled=true;button.textContent='Cotação personalizada';
+    price.textContent='Preço indisponível';
+    button.disabled=false;
+    button.textContent='Tentar novamente';
+    button.setAttribute('aria-label','Tentar novamente — consultar preço de '+p.name);
+    button.addEventListener('click',()=>{
+      button.disabled=true;
+      button.removeAttribute('aria-label');
+      button.textContent='Verificando preço…';
+      price.textContent='Consultando preço…';
+      el.classList.remove('store-card--consult');
+      quoteOne(p,el);
+    },{once:true});
     el.classList.add('store-card--consult');
   }finally{clearTimeout(timeout);}
  }
