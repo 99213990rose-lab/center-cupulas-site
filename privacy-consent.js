@@ -129,10 +129,6 @@
       const button = event.target.closest?.('[data-open-privacy-settings]');
       if (button) { event.preventDefault(); open(); }
     });
-    // Offer a real choice on the first visit, without preselecting optional tracking,
-    // moving focus automatically, or interrupting checkout/account pages.
-    const path = window.location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
-    if (!preferences && !['/carrinho', '/meus-pedidos'].includes(path)) open(false);
   }
 
   window.CenterPrivacyConsent = { enabled, open, save, read: () => preferences };

@@ -24,7 +24,9 @@ window.addEventListener('DOMContentLoaded',()=>{
  const check=(condition,message)=>{if(!condition)throw Error(message)};
  try {
    const panel=document.querySelector('.privacy-consent');
-   check(panel && !panel.hidden,'first visit preference missing');
+   check(panel && panel.hidden,'unexpected automatic privacy panel');
+   document.querySelector('[data-open-privacy-settings]').click();
+   check(!panel.hidden,'manual preferences missing');
    check(!document.querySelector('[name=privacy-analytics]').checked,'analytics preselected');
    check(!document.querySelector('[name=privacy-marketing]').checked,'marketing preselected');
    check(testEvents.length===0,'tracking before consent');

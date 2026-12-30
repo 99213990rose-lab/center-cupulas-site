@@ -98,8 +98,10 @@ test('first-visit choice, refusal and revocation', () => {
     return {window,local,session,scripts,nodes,events,panel,get reloads(){return reloads},get focus(){return focus}};
   }
   const h=harness('/loja.html');
-  assert.equal(h.panel.hidden,false);
+  assert.equal(h.panel.hidden,true);
   assert.equal(h.focus,0);
+  h.window.CenterPrivacyConsent.open();
+  assert.equal(h.panel.hidden,false);
   assert.equal(h.nodes.get('[name="privacy-analytics"]').checked,false);
   assert.equal(h.nodes.get('[name="privacy-marketing"]').checked,false);
   assert.equal(h.scripts.length,0);
@@ -124,6 +126,8 @@ test('first-visit choice, refusal and revocation', () => {
   assert.equal(harness('/carrinho.html').panel.hidden,true);
   assert.equal(harness('/meus-pedidos.html').panel.hidden,true);
   const m=harness('/');
+  assert.equal(m.panel.hidden,true);
+  m.window.CenterPrivacyConsent.open();
   m.nodes.get('[data-privacy-accept]').handlers.click();
   assert.equal(m.scripts.length,2);
   assert.equal(m.window.CenterPrivacyConsent.enabled('analytics'),true);
