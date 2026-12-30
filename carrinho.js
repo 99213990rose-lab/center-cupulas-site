@@ -55,6 +55,10 @@
   let isSubmitting = false;
   let cepLookupSeq = 0;
   let lastKnownCep = '';
+  let addressRequest = null;
+  let shippingRequest = null;
+  const retryAddress = document.querySelector('[data-retry-address]');
+  const retryDelivery = document.querySelector('[data-retry-delivery]');
   let autoFilledAddress = {};
 
   const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
@@ -258,6 +262,7 @@
     freightOptions = Array.isArray(data?.options) ? data.options : [];
     freightProviderConfigured = data?.status === 'ok' || data?.status === 'no_options';
 
+    if (retryDelivery) retryDelivery.hidden = data?.status === 'ok' && freightOptions.length > 0;
     if (data?.error === 'frenet_not_configured') {
       freightProviderConfigured = false;
       selectedShipping = null;
@@ -286,7 +291,7 @@
       shippingOptionsHost.innerHTML = validEstimate
         ? '<div class="shipping-note"><strong>Frete estimado: média ' + money(indicative.mean_price) + '.</strong> ' +
           'Faixa de ' + money(indicative.min_price) + ' a ' + money(indicative.max_price) +
-          ' em ' + indicative.count + ' opção' + (indicative.count === 1 ? '' : 'ões') + ' da Frenet.' +
+          ' em ' + indicative.count + (indicative.count === 1 ? ' opção' : ' opções') + ' da Frenet.' +
           '<p>Consulta para este CEP e a embalagem prevista. O valor final, o serviço e o prazo ' +
           'serão confirmados pela equipe antes de qualquer cobrança. Esta média não é uma tarifa garantida.</p></div>'
         : '<p class="shipping-note"><strong>Frete sob consulta.</strong> A Frenet retornou serviços, ' +
@@ -335,6 +340,8 @@
 
   const refreshFreight = async () => {
     const seq = ++freightRequestSeq;
+    shippingRequest?.abort();
+    if (retryDelivery) retryDelivery.hidden = true;
     if (pickupSelected) return;
     const cep = onlyDigits(cepInput?.value);
     if (!preview?.packaging?.packages?.length || cep.length !== 8) {
@@ -355,8 +362,12 @@
     updateGrandTotal();
     updateCheckoutAvailability();
 
+    const controller = new AbortController();
+    shippingRequest = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch('/api/frete', {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
@@ -380,8 +391,15 @@
     } catch {
       if (seq !== freightRequestSeq) return;
       renderFreightState({ status: 'no_options', provider: 'Frete', error: 'unavailable' });
+    } finally {
+      window.clearTimeout(timeout);
+      if (shippingRequest === controller) shippingRequest = null;
     }
   };
+
+  retryDelivery?.addEventListener('click', () => {
+    if (!isSubmitting && !pickupSelected && !shippingRequest) void refreshFreight();
+  });
 
   const choosePickup = () => {
     ++freightRequestSeq;
@@ -542,6 +560,7 @@
   };
 
   const cartUpdated = () => {
+    shippingRequest?.abort();
     notifyCart('');
     if (subtotalEl) subtotalEl.textContent = 'Calculando…';
     if (totalEl) totalEl.textContent = 'Calculando…';
@@ -600,8 +619,13 @@
       }
       return;
     }
-    if (lastKnownCep === cep) return;
+    if (lastKnownCep === cep || addressRequest?.cep === cep) return;
     const seq = ++cepLookupSeq;
+    const controller = new AbortController();
+    addressRequest?.controller.abort();
+    addressRequest = { cep, controller };
+    const timeout = window.setTimeout(() => controller.abort(), 12000);
+    if (retryAddress) retryAddress.hidden = true;
     if (cepStatus) {
       cepStatus.textContent = 'Buscando endereço…';
       cepStatus.className = 'field-inline-status is-loading';
@@ -609,6 +633,7 @@
 
     try {
       const response = await fetch(CEP_ENDPOINT, {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
@@ -635,16 +660,36 @@
     } catch {
       if (seq !== cepLookupSeq || onlyDigits(cepInput.value) !== cep) return;
       if (cepStatus) {
-        cepStatus.textContent = 'Não encontramos o CEP. Preencha o endereço manualmente.';
+        cepStatus.textContent = 'Não foi possível localizar o CEP. Confira os números ou preencha o endereço manualmente.';
         cepStatus.className = 'field-inline-status is-warning';
       }
+      if (retryAddress) retryAddress.hidden = false;
+    } finally {
+      window.clearTimeout(timeout);
+      if (addressRequest?.controller === controller) addressRequest = null;
     }
   };
+
+  retryAddress?.addEventListener('click', () => {
+    if (!isSubmitting && !pickupSelected) void lookupCep();
+  });
 
   cepInput?.addEventListener('input', () => {
     if (pickupSelected) return;
     const cep = onlyDigits(cepInput.value);
-    cepInput.value = formatCep(cep);
+    const formatted = formatCep(cep);
+    if (formatted !== cepInput.value) {
+      const left = onlyDigits(cepInput.value.slice(0, cepInput.selectionStart ?? cepInput.value.length)).length;
+      cepInput.value = formatted;
+      const cursor = left + (left > 5 ? 1 : 0);
+      cepInput.setSelectionRange?.(cursor, cursor);
+    }
+    if (cep.length === 8 && (lastKnownCep === cep || addressRequest?.cep === cep)) return;
+    addressRequest?.controller.abort();
+    addressRequest = null;
+    shippingRequest?.abort();
+    if (shippingBox) shippingBox.hidden = true;
+    if (retryAddress) retryAddress.hidden = true;
     ++cepLookupSeq;
     ++freightRequestSeq;
     if (lastKnownCep !== cep) {
@@ -665,7 +710,9 @@
       }
     }
   });
-  cepInput?.addEventListener('blur', lookupCep);
+  cepInput?.addEventListener('blur', () => {
+    if (!retryAddress || retryAddress.hidden) void lookupCep();
+  });
 
   // Preserve a retry identifier for this exact checkout payload, without
   // storing addresses or customer names in sessionStorage.

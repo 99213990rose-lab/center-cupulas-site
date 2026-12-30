@@ -27,7 +27,14 @@ window.fetch=async (url,options)=>{
     const items=body.items.map(x=>({...x,line_total:50*x.quantity,unit_price:50}));
     const total=items.reduce((a,i)=>a+i.line_total,0);
     return Response.json({status:'ok',items,subtotal_before_discount:total,product_total:total,
-        discount:{percent:0,amount:0}});
+        discount:{percent:0,amount:0},packaging:{status:'estimated',packages:[{}]}});
+  }
+  if(String(url).endsWith('public-cep-lookup') && !window.failAddress){
+    return Response.json({street:'Rua de teste',city:'Cidade',state:'SP',neighborhood:'Bairro'});
+  }
+  if(url==='/api/frete' && !window.failDelivery){
+    return Response.json({status:'ok',calibration:false,
+      options:[{code:'local',carrier:'Teste',service:'Entrega',price:20,delivery_days:2}]});
   }
   return Response.json({status:'unavailable'},{status:503});
 };

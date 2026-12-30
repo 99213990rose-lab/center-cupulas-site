@@ -110,10 +110,12 @@
                 <p class="checkout-step__helper">Informe o CEP para consultar as opções de transporte antes de preencher seus dados.</p>
                 <div class="checkout-cep-group">
                   <label><span>CEP *</span><input name="cep" inputmode="numeric" aria-describedby="cart-cep-help" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required><small class="field-inline-status" data-cep-status id="cart-cep-help" aria-live="polite"></small></label>
+                  <button type="button" class="cart-recheck" data-retry-address hidden>Consultar CEP novamente</button>
                 </div>
                 <div class="shipping-quote-box" data-shipping-box hidden>
                   <div class="shipping-quote-box__head"><span>Opções de frete</span><small data-shipping-provider>cotação automática</small></div>
-                  <div class="shipping-options" data-shipping-options></div>
+                  <div class="shipping-options" data-shipping-options aria-live="polite"></div>
+                  <button type="button" class="cart-recheck" data-retry-delivery hidden>Consultar frete novamente</button>
                 </div>
               </fieldset>
 

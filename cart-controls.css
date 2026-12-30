@@ -46,3 +46,9 @@
   .cart-page .cart-empty .button {margin:0}
   .cart-page .cart-empty .cart-add-more {margin:8px 0 0}
 }
+.cart-recheck {
+  align-self:start;justify-self:start;padding:6px 0;min-height:44px;border:0;
+  background:none;color:#674326;font-size:.86rem;font-weight:700;
+  text-decoration:underline;text-underline-offset:4px;
+}
+.shipping-quote-box .cart-recheck {margin:0 16px 6px}

@@ -6,6 +6,7 @@
 <script>
 (async()=>{
  const output=document.querySelector('#report');
+ if(location.hostname!=='127.0.0.1'||location.pathname!=='/run'||window.top!==window.self)return;
  const frame=document.querySelector('iframe');
  const errors=[], results=[];
  const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -144,6 +145,28 @@
    quantity.value='501';
    quantity.dispatchEvent(new cartWindow.Event('change',{bubbles:true}));
    check(contents.count()===2&&quantity.value==='2','invalid quantity');
+   await pause(450);
+   const cartCep=button('[name=cep]');
+   cartWindow.failAddress=true;
+   cartCep.value='12345678';
+   cartCep.dispatchEvent(new cartWindow.Event('input'));
+   await pause(200);
+   check(!button('[data-retry-address]').hidden,'address retry');
+   cartWindow.failAddress=false;
+   cartWindow.failDelivery=true;
+   button('[data-retry-address]').click();
+   await pause(200);
+   check(button('[name=street]').value==='Rua de teste','CEP address');
+   check(!button('[data-retry-delivery]').hidden,'delivery retry');
+   cartWindow.failDelivery=false;
+   button('[data-retry-delivery]').click();
+   await pause(200);
+   check(button('[data-retry-delivery]').hidden&&button('[name=shipping-service]'),'delivery option');
+   button('[name=shipping-service]').click();
+   check(button('[data-cart-grand-total]').textContent.includes('120,00'),'preview only delivery total');
+   cartCep.value='123';
+   cartCep.dispatchEvent(new cartWindow.Event('input'));
+   check(button('[data-shipping-box]').hidden,'hide obsolete delivery');
    const backup=JSON.stringify(contents.read());
    button('[data-cart-remove]').click();
    check(contents.count()===0&&!button('[data-cart-empty]').hidden,'remove item');
