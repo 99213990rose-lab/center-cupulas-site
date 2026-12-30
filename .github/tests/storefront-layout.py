@@ -1,7 +1,6 @@
 """Load the real pages on loopback at phone, tablet and desktop widths.
 All commercial requests are intercepted in memory. No live orders or tracking.
 """
-import json
 import shutil
 import subprocess
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -25,9 +24,9 @@ window.fetch=async (url,options)=>{
       exact_reference:true,unit_price:50,total:50*quantity});
   }
   if(String(url).endsWith('public-cart-checkout') && body.action==='preview'){
-    const items=body.items.map(x=>({...x,total:50*x.quantity,unit_price:50}));
-    const total=items.reduce((a,i)=>a+i.total,0);
-    return Response.json({status:'ok',items,subtotal:total,product_total:total,
+    const items=body.items.map(x=>({...x,line_total:50*x.quantity,unit_price:50}));
+    const total=items.reduce((a,i)=>a+i.line_total,0);
+    return Response.json({status:'ok',items,subtotal_before_discount:total,product_total:total,
         discount:{percent:0,amount:0}});
   }
   return Response.json({status:'unavailable'},{status:503});

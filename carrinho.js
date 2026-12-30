@@ -98,16 +98,43 @@
     statusBox.hidden = false;
   };
 
+  const shoppingLinks = document.querySelector('[data-continue-shopping]');
+  const itemNotice = document.querySelector('[data-item-notice]');
+  const noticeText = itemNotice?.querySelector('span');
+  const undo = itemNotice?.querySelector('button');
+  const retryPreview = document.querySelector('[data-retry-preview]');
+  let previousRemoval = null;
+  const notifyCart = (message, removal = null) => {
+    previousRemoval = removal;
+    if (!itemNotice || !noticeText || !undo) return;
+    noticeText.textContent = message;
+    undo.hidden = !removal;
+    itemNotice.hidden = !message;
+  };
+  undo?.addEventListener('click', () => {
+    const snapshot = previousRemoval;
+    if (!snapshot || isSubmitting) return;
+    if (JSON.stringify(cart.read()) !== snapshot.remaining) {
+      notifyCart('O carrinho mudou. Confira os itens antes de continuar.');
+      return;
+    }
+    cart.write(snapshot.original);
+    itemsHost.querySelectorAll('[data-cart-qty]')[snapshot.index]?.focus();
+    notifyCart('Item restaurado.');
+  });
+
   const renderItems = () => {
     const items = cart.read();
     const empty = items.length === 0;
     if (emptyState) emptyState.hidden = !empty;
     if (summary) summary.hidden = empty;
+    if (shoppingLinks) shoppingLinks.hidden = empty;
+    if (retryPreview) retryPreview.hidden = true;
     if (assurance) assurance.hidden = empty;
     if (checkoutForm) checkoutForm.closest('.checkout-card').hidden = empty;
     if (!itemsHost) return;
 
-    itemsHost.innerHTML = items.map((item) => {
+    itemsHost.innerHTML = items.map((item, index) => {
       const snapshot = item.quote_snapshot;
       const isKit = item.kind === 'promo_kit';
       const kitCount = Math.max(1,Math.floor(Number(item.quantity||2)/2));
@@ -128,22 +155,61 @@
           '</div>' +
         '</div>' +
         '<div class="cart-item__controls">' +
-          '<label>' + (isKit ? 'Quantidade de kits' : 'Quantidade') +
-          '<input type="number" min="1" max="' + (isKit ? '250' : '500') +
-          '" step="1" value="' + (isKit ? kitCount : Number(item.quantity || 1)) + '" data-cart-qty></label>' +
+          '<label for="cart-qty-' + index + '">' + (isKit ? 'Quantidade de kits' : 'Quantidade') + '</label>' +
+          '<div class="cart-stepper">' +
+            '<button type="button" data-decrease aria-label="Diminuir quantidade do item ' + (index+1) + '"' +
+            ((isKit ? kitCount : item.quantity) <= 1 ? ' disabled' : '') + '>−</button>' +
+            '<input id="cart-qty-' + index + '" type="number" inputmode="numeric" min="1" max="' + (isKit ? '250' : '500') +
+            '" step="1" value="' + (isKit ? kitCount : Number(item.quantity || 1)) + '" data-cart-qty>' +
+            '<button type="button" data-increase aria-label="Aumentar quantidade do item ' + (index+1) + '"' +
+            (Number(item.quantity) >= 500 ? ' disabled' : '') + '>+</button>' +
+          '</div>' +
           '<strong data-cart-line>' + rough + '</strong>' +
-          '<button type="button" class="cart-remove" data-cart-remove>Remover</button>' +
+          '<button type="button" class="cart-remove" data-cart-remove aria-label="Remover item ' + (index+1) + '">Remover</button>' +
         '</div>' +
       '</article>';
     }).join('');
 
     itemsHost.querySelectorAll('[data-cart-id]').forEach((row) => {
       const id = row.dataset.cartId;
-      row.querySelector('[data-cart-qty]')?.addEventListener('change', (event) => {
-        cart.setQuantity(id, event.target.value);
+      const input = row.querySelector('[data-cart-qty]');
+      const changeQuantity = (count, selector) => {
+        if (isSubmitting) { input.value = input.defaultValue; return; }
+        const max = Number(input.max);
+        if (!Number.isInteger(count) || count < 1 || count > max) {
+          input.value = input.defaultValue;
+          notifyCart('Use uma quantidade inteira de 1 a ' + max + '. Mantivemos a quantidade anterior.');
+          return;
+        }
+        if (count === Number(input.defaultValue)) return;
+        cart.setQuantity(id, count);
+        if (!selector) return;
+        const updated = [...itemsHost.querySelectorAll('[data-cart-id]')].find(el=>el.dataset.cartId===id);
+        const next = updated?.querySelector(selector);
+        (next?.disabled ? updated.querySelector('[data-cart-qty]') : next)?.focus({preventScroll:true});
+      };
+      input.addEventListener('change', () => changeQuantity(Number(input.value)));
+      input.addEventListener('keydown', event => {
+        if(event.key==='Enter'){
+          event.preventDefault();
+          changeQuantity(Number(input.value),'[data-cart-qty]');
+        }
       });
+      for(const [selector,delta] of [['[data-decrease]',-1],['[data-increase]',1]]){
+        row.querySelector(selector).addEventListener('click',()=>changeQuantity(Number(input.value)+delta,selector));
+      }
       row.querySelector('[data-cart-remove]')?.addEventListener('click', () => {
+        if (isSubmitting) return;
+        const original=cart.read();
+        const index=original.findIndex(item=>item.id===id);
+        if(index<0)return;
+        const item=original[index];
         cart.remove(id);
+        notifyCart((item.kind==='promo_kit'?'Kit removido':'Item removido')+' · '+
+          [item.top,item.bottom,item.height].join(' × ')+' cm', {
+            original,index,remaining:JSON.stringify(cart.read())
+          });
+        undo?.focus();
       });
     });
   };
@@ -406,6 +472,7 @@
     updateGrandTotal();
     if (!items.length) {
       if (shippingBox) shippingBox.hidden = true;
+      if (statusBox && !receipt && !paymentReturn && !isSubmitting && retryPreview?.dataset.failed) statusBox.hidden = true;
       if (checkoutButton) checkoutButton.disabled = true;
       updateGrandTotal();
       return;
@@ -419,31 +486,50 @@
       updateCheckoutAvailability();
       return;
     }
+    if (retryPreview) retryPreview.hidden = true;
     if (totalEl) totalEl.textContent = 'Calculando…';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
     try {
       const response = await fetch(ENDPOINT, {
+        signal: controller.signal,
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'omit',
         body: JSON.stringify({ action: 'preview', items })
       });
+      if (response.status >= 500 || response.status === 429) throw Error('preview_unavailable');
       const data = await response.json();
       if (seq !== requestSeq) return;
       if (!response.ok || data.status !== 'ok') {
         previewLoading = false;
+        if (subtotalEl) subtotalEl.textContent = '—';
+        if (grandTotalEl) grandTotalEl.textContent = '—';
         setStatus('warning', '<strong>Este pedido precisa de revisão.</strong><p>Uma das configurações ainda não tem segurança suficiente para preço automático. Você pode falar com a equipe pelo WhatsApp.</p>');
         if (totalEl) totalEl.textContent = 'Sob consulta';
         return;
       }
-      if (statusBox && !new URLSearchParams(window.location.search).has('payment')) statusBox.hidden = true;
+      if (statusBox && !receipt && !paymentReturn) statusBox.hidden = true;
+      if (retryPreview) delete retryPreview.dataset.failed;
       renderPreview(data);
     } catch {
       if (seq !== requestSeq) return;
       previewLoading = false;
-      setStatus('warning', '<strong>Não foi possível atualizar o preço agora.</strong><p>Tente novamente em instantes ou continue pelo WhatsApp.</p>');
+      if (!receipt && !paymentReturn) {
+        setStatus('warning', '<strong>Não foi possível atualizar o preço agora.</strong><p>Confira a conexão e tente novamente.</p>');
+        if (retryPreview) { retryPreview.hidden = false; retryPreview.dataset.failed = '1'; }
+      }
+      if (subtotalEl) subtotalEl.textContent = '—';
+      if (grandTotalEl) grandTotalEl.textContent = '—';
       if (totalEl) totalEl.textContent = 'Indisponível';
+    } finally {
+      window.clearTimeout(timeout);
     }
   };
+
+  retryPreview?.addEventListener('click', () => {
+    if (!isSubmitting && !receipt && !previewLoading && cart.read().length) void refreshPreview();
+  });
 
   const schedulePreview = () => {
     window.clearTimeout(timer);
@@ -451,6 +537,12 @@
   };
 
   window.addEventListener('center-cart-change', () => {
+    notifyCart('');
+    if (subtotalEl) subtotalEl.textContent = 'Calculando…';
+    if (totalEl) totalEl.textContent = 'Calculando…';
+    if (discountRow) discountRow.hidden = true;
+    if (progressEl) progressEl.hidden = true;
+    if (shippingBox) shippingBox.hidden = true;
     ++requestSeq;
     ++freightRequestSeq;
     previewLoading = true;
@@ -794,7 +886,7 @@
           ? 'Pagamento indisponível no momento. Tente novamente mais tarde.'
           : 'Nenhum pagamento é cobrado nesta etapa. A equipe confirmará o pedido.';
       if (heroDescription) heroDescription.textContent = checkoutProEnabled
-        ? 'Confira seu kit, calcule a entrega pelo CEP e finalize com segurança.'
+        ? 'Confira os itens e informe o CEP para calcular a entrega.'
         : 'Confira os produtos e calcule sua entrega.';
       if (checkoutButton) checkoutButton.textContent = checkoutProEnabled
         ? 'Ir para pagamento seguro' : 'Enviar pedido para confirmação';
