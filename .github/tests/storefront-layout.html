@@ -1,0 +1,74 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Storefront responsive regression</title>
+<pre id="report">pending</pre>
+<iframe title="Vitrine" style="border:0;height:840px"></iframe>
+<script>
+(async()=>{
+ const output=document.querySelector('#report');
+ const frame=document.querySelector('iframe');
+ const errors=[], results=[];
+ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const check=(condition,message)=>{if(!condition) errors.push(message)};
+ async function load(path){
+   await new Promise(resolve=>{frame.onload=resolve;frame.src='/'+path});
+   const d=frame.contentDocument;
+   await d.fonts.ready;
+   await pause(450);
+   return d;
+ }
+ const widths=[320,360,375,390,430,768,1024,1280,1440];
+ async function inspect(path,count){
+   const d=await load(path);
+   const win=d.defaultView;
+   check(!win.pageErrors?.length,path+' '+win.pageErrors?.join(','));
+   check(!d.querySelector('.privacy-consent:not([hidden])'),path+' first visit popup');
+   if(count)check(d.querySelectorAll('.store-card').length===count,path+' product count');
+   for(const width of widths){
+     frame.style.width=width+'px';
+     const w=d.documentElement.clientWidth;
+     const prefix=path+' '+width+'px ';
+     check(d.documentElement.scrollWidth<=w+1,prefix+'page overflow '+d.documentElement.scrollWidth);
+     for(const e of d.querySelectorAll('.store-card__buy,.pdp-buy,.header__inner>a,.nav-toggle,.home2-cart,.cart-item__controls,.pdp-freight__fields,.cart-totals,.minimal-search,.home-kit-art__button')){
+       const box=e.getBoundingClientRect();
+       if(!box.width)continue;
+       check(box.left>=-1&&box.right<=w+1,prefix+e.className+' outside viewport');
+       check(e.scrollWidth<=e.clientWidth+2,prefix+e.className+' overflowing by '+(e.scrollWidth-e.clientWidth));
+     }
+     const rows=new Map();
+     for(const card of d.querySelectorAll('.store-card')){
+       const y=card.getBoundingClientRect().top;
+       const price=card.querySelector('[data-price]');
+       const button=card.querySelector('[data-buy]');
+       check(!button.disabled,prefix+'mocked product not buyable');
+       const top=price.getBoundingClientRect().top;
+       if(rows.has(y))check(Math.abs(top-rows.get(y))<2,prefix+'price alignment');
+       rows.set(y,top);
+     }
+   }
+   results.push(path+' '+widths.length+' widths');
+   return d;
+ }
+ try{
+   const home=await inspect('index.html',4);
+   home.querySelector('[data-kit-buy]').click();
+   check(home.querySelector('[data-kit-dialog]').open,'kit options');
+   home.querySelector('[data-kit-close]').click();
+   const shop=await inspect('loja.html',7);
+   const links=[...shop.querySelectorAll('.store-card__image')].map(e=>e.getAttribute('href'));
+   await inspect('loja.html?q=20+x+35+x+25+cm',1);
+   for(const url of links)await inspect(url);
+   const product=frame.contentDocument;
+   const qty=product.querySelector('[data-pdp-qty]');
+   qty.value='2';qty.dispatchEvent(new frame.contentWindow.Event('input',{bubbles:true}));
+   check(product.querySelector('[data-pdp-buy]').disabled,'pending price must block purchase');
+   await pause(450);
+   check(!product.querySelector('[data-pdp-buy]').disabled,'quantity refresh');
+   await inspect('carrinho.html');
+   frame.contentWindow.CenterCupulasCart.add({format:'conica',top:20,bottom:35,height:25,material:'Algodão',color:'Bege',quantity:2,reference:'12'});
+   await inspect('carrinho.html');
+   await inspect('modelos.html');
+ }catch(error){errors.push(String(error)+' '+error.stack)}
+ output.textContent=(errors.length?'FAIL ':'PASS ')+JSON.stringify({errors,results},null,2);
+})();
+</script>

@@ -1,0 +1,27 @@
+name: Storefront layout
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'loja.*'
+      - 'cupula-*.html'
+      - 'produto.*'
+      - 'cart.js'
+      - 'carrinho.*'
+      - '*.css'
+      - 'catalogo.js'
+      - 'modelos.html'
+      - '.github/tests/storefront-*'
+      - '.github/workflows/storefront-layout.yml'
+permissions:
+  contents: read
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check responsive pages with isolated quotes
+        run: python3 .github/tests/storefront-layout.py
